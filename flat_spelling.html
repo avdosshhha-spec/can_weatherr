@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My flat — spelling practice 3b</title>
+<style>
+  :root{--ink:#1f2430;--muted:#5d6475;--paper:#fffdf8;--line:#e6e0d4;--red:#d9473b;--blue:#2f6fb5;--ok:#1e8a4c;--bad:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f1ece2;line-height:1.55;user-select:none;-webkit-user-select:none}
+  .sheet{max-width:860px;margin:0 auto;background:var(--paper);padding:22px 16px 40px;min-height:100vh}
+  header{display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--red);padding-bottom:10px}
+  .badge{background:var(--red);color:#fff;font-weight:800;font-size:1.5rem;border-radius:12px;padding:6px 12px}
+  h1{margin:0;font-size:1.7rem;color:var(--red)}
+  .sub{color:var(--muted);font-size:.95rem}
+  .howto{background:#fff6cf;border:1px solid #f2c94c;border-radius:8px;padding:8px 12px;font-size:.92rem;margin:12px 0}
+  h2{font-size:1.2rem;margin:28px 0 6px;padding:7px 12px;border-radius:8px;color:#fff;background:var(--blue);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sec-score{margin-left:auto;font-size:.9rem;background:#fff;color:var(--blue);border-radius:6px;padding:0 8px}
+  .task{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .hint{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+
+  /* dictionary */
+  .dict{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+  .dict div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:.95rem}
+  .dict b{color:var(--blue)}
+  .roomtitle{grid-column:1/-1;background:#fdecea!important;color:var(--red);font-weight:700}
+
+  /* choice blanks */
+  .g{display:inline-block;min-width:70px;padding:1px 10px;margin:0 2px;border:2px dashed #9aa1b0;border-radius:8px;cursor:pointer;color:#9aa1b0;font-weight:700;text-align:center;background:#fafbfd}
+  .g:hover,.g.open{border-color:var(--blue);background:#eaf2fb}
+  .g.filled{border-style:solid;border-color:var(--blue);color:var(--blue);background:#fff}
+  .g.ok{border-color:var(--ok);color:var(--ok);background:#e8f6ee}
+  .g.bad{border-color:var(--bad);color:var(--bad);background:#fdecea}
+  .g.let{min-width:34px;padding:1px 6px}
+  #pop{position:absolute;z-index:50;display:none;background:#fff;border:1px solid #c9d3e3;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px;max-width:330px}
+  #pop button{margin:3px;padding:6px 12px;border-radius:7px;border:1px solid #c9d3e3;background:#f6f9fd;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;font-size:1.05rem}
+  #pop button:hover{background:var(--blue);color:#fff}
+  ol.items{margin:0;padding-left:24px;columns:2;column-gap:26px}
+  ol.items li{margin:9px 0;break-inside:avoid}
+  .e{font-size:1.4rem;vertical-align:middle;margin-right:3px}
+  .word{font-size:1.25rem;font-weight:700;letter-spacing:1px}
+
+  /* matching */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .col{display:flex;flex-direction:column;gap:6px}
+  .m{border:2px solid #c9d3e3;border-radius:8px;padding:6px 10px;cursor:pointer;background:#f6f9fd;font-weight:600;text-align:center}
+  .m:hover{border-color:var(--blue)}
+  .m.sel{border-color:#f2a33a;background:#fff3df}
+  .m.done{border-color:var(--ok);background:#e8f6ee;color:var(--ok);cursor:default}
+  .m.wrong{border-color:var(--bad);background:#fdecea}
+
+  /* spell */
+  .sp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}
+  .sp.ok{border:2px solid var(--ok);background:#f0faf4}.sp.bad{border:2px solid var(--bad);background:#fdf2f0}
+  .sp .ru{font-weight:700;font-size:1.1rem}
+  .slots{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+  .slot{width:32px;height:38px;border-bottom:3px solid #9aa1b0;display:grid;place-items:center;font-size:1.3rem;font-weight:700;color:var(--blue);cursor:pointer;background:#f6f9fd;border-radius:6px 6px 0 0}
+  .slot.next{border-color:#f2a33a;background:#fff3df}
+  .gap{width:16px}
+  .letters{display:flex;flex-wrap:wrap;gap:5px}
+  .l{width:36px;height:36px;border-radius:8px;border:1px solid #e6b866;background:#ffe9c7;font-size:1.15rem;font-weight:700;cursor:pointer}
+  .l.used{visibility:hidden}
+  .ans{color:var(--bad);font-weight:700;font-size:.9rem}
+
+  .controls{position:sticky;bottom:0;background:rgba(255,253,248,.97);border-top:1px solid var(--line);padding:10px 0;margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:40}
+  .btn{font:inherit;font-weight:600;border:none;border-radius:8px;padding:9px 16px;cursor:pointer;color:#fff;background:var(--blue)}
+  .btn.alt{background:#7a8191}.btn.red{background:var(--red)}
+  .score{font-weight:700;margin-left:auto}
+  .result{display:none;text-align:center;font-size:1.25rem;font-weight:700;padding:12px;border-radius:12px;background:#e8f6ee;color:var(--ok);margin-top:14px}
+  @media (max-width:600px){ol.items{columns:1}}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header><div class="badge">3b</div><div><h1>🏠 My flat — пишем слова правильно</h1><div class="sub">Spotlight 5 · Move in! · комнаты, мебель, техника</div></div></header>
+<div class="howto">🖱 Всё решается мышкой. Сначала повтори слова в словарике, потом сделай задания. Нажми на рамку «? ▾» и выбери ответ. В конце нажми <b>«Проверить»</b>.</div>
+
+<h2>📖 Словарик — прочитай и запомни</h2>
+<div class="dict" id="dict"></div>
+
+<h2>1 · Найди пару: слово — перевод <span class="sec-score" id="s1"></span></h2>
+<div class="task">
+  <p class="hint">Нажми на английское слово слева, потом на его перевод справа. Правильная пара станет зелёной.</p>
+  <div class="match"><div class="col" id="mL"></div><div class="col" id="mR"></div></div>
+</div>
+
+<h2>2 · Как пишется правильно? <span class="sec-score" data-for="t2"></span></h2>
+<div class="task" id="t2"><p class="hint">Выбери слово без ошибки.</p><ol class="items" id="t2list"></ol></div>
+
+<h2>3 · Вставь пропущенные буквы <span class="sec-score" data-for="t3"></span></h2>
+<div class="task" id="t3"><p class="hint">Нажми на пустую клеточку и выбери букву.</p><ol class="items" id="t3list"></ol></div>
+
+<h2>4 · Что это? Выбери слово <span class="sec-score" data-for="t4"></span></h2>
+<div class="task" id="t4"><ol class="items" id="t4list"></ol></div>
+
+<h2>5 · В какой комнате? <span class="sec-score" data-for="t5"></span></h2>
+<div class="task" id="t5"><ol class="items" id="t5list"></ol></div>
+
+<h2>6 · Собери слово по буквам ✍️ <span class="sec-score" id="s6"></span></h2>
+<div class="task"><p class="hint">Внимание: здесь есть <b>лишние буквы</b>! Нажимай на буквы по порядку. Чтобы убрать букву, нажми на неё в слове.</p><div id="t6"></div></div>
+
+<div class="result" id="result"></div>
+
+<div class="controls">
+  <button class="btn" onclick="checkAll()">✔ Проверить</button>
+  <button class="btn alt" onclick="showAnswers()">Показать ответы</button>
+  <button class="btn red" onclick="init()">Начать заново</button>
+  <span class="score" id="score"></span>
+</div>
+</div>
+<div id="pop"></div>
+
+<script>
+const W = [ // en, ru, emoji, room
+ ["bedroom","спальня","🛏️","—"],["bathroom","ванная комната","🛁","—"],["kitchen","кухня","🍳","—"],["living room","гостиная","🛋️","—"],
+ ["bed","кровать","🛏️","bedroom"],["wardrobe","шкаф для одежды","👗","bedroom"],["bookcase","книжный шкаф","📚","bedroom"],["books","книги","📖","bedroom"],
+ ["lamp","лампа","💡","bedroom"],["desk","письменный стол","🖥️","bedroom"],["carpet","ковёр","🟫","bedroom"],
+ ["mirror","зеркало","🪞","bathroom"],["washbasin","раковина (в ванной)","🚰","bathroom"],["toilet","унитаз","🚽","bathroom"],["bath","ванна","🛁","bathroom"],
+ ["fridge","холодильник","🧊","kitchen"],["cooker","плита","🔥","kitchen"],["sink","раковина (на кухне)","🚰","kitchen"],["table","стол","🍽️","kitchen"],["chairs","стулья","🪑","kitchen"],
+ ["paintings","картины","🖼️","living room"],["armchair","кресло","💺","living room"],["window","окно","🪟","living room"],["sofa","диван","🛋️","living room"],["coffee table","журнальный столик","☕","living room"]
+];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=(arr,n)=>shuffle([...arr]).slice(0,n);
+const $=id=>document.getElementById(id);
+
+/* dictionary */
+(function(){
+  const d=$("dict"); let html="";
+  [["Комнаты","—"],["bedroom 🛏 спальня","bedroom"],["bathroom 🛁 ванная","bathroom"],["kitchen 🍳 кухня","kitchen"],["living room 🛋 гостиная","living room"]].forEach(([t,room])=>{
+    html+=`<div class="roomtitle">${t}</div>`;
+    W.filter(w=>w[3]===room).forEach(w=>html+=`<div>${w[2]} <b>${w[0]}</b> — ${w[1]}</div>`);
+  });
+  d.innerHTML=html;
+})();
+
+/* popup blanks */
+const pop=$("pop"); let current=null;
+function makeBlank(answer,options,cls=""){
+  const g=document.createElement("span"); g.className="g "+cls; g.dataset.a=answer; g.dataset.o=options.join("|");
+  g.textContent="? ▾"; g.dataset.v="";
+  g.addEventListener("click",e=>{e.stopPropagation();openPop(g);}); return g;
+}
+function openPop(g){
+  if(current)current.classList.remove("open"); current=g; g.classList.add("open");
+  const opts=shuffle([g.dataset.a,...g.dataset.o.split("|")]);
+  pop.innerHTML="";
+  opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;
+    b.onclick=ev=>{ev.stopPropagation();g.textContent=o;g.dataset.v=o;g.classList.remove("ok","bad","open");g.classList.add("filled");closePop();};
+    pop.appendChild(b);});
+  const r=g.getBoundingClientRect(); pop.style.display="block";
+  const maxLeft=window.scrollX+document.documentElement.clientWidth-pop.offsetWidth-8;
+  pop.style.left=Math.max(8,Math.min(r.left+window.scrollX,maxLeft))+"px";
+  pop.style.top=(r.bottom+window.scrollY+6)+"px";
+}
+function closePop(){pop.style.display="none";if(current)current.classList.remove("open");current=null;}
+document.addEventListener("click",closePop);
+
+/* wrong spellings */
+const WRONG={bedroom:["bedrum","bedrom"],bathroom:["bathrum","bazroom"],kitchen:["kichen","kitchin"],"living room":["leaving room","livin room"],
+ wardrobe:["wardrob","wordrobe"],bookcase:["bookkase","bokcase"],lamp:["lemp","lamb"],desk:["disk","desc"],carpet:["karpet","carpit"],
+ mirror:["miror","mirrow"],washbasin:["washbesin","woshbasin"],toilet:["toylet","tualet"],bath:["bat","baz"],fridge:["frige","fridje"],
+ cooker:["coocker","kooker"],sink:["sinc","seenk"],table:["tabel","teble"],chairs:["chears","chiars"],paintings:["paintins","pantings"],
+ armchair:["armcheir","armchear"],window:["windou","windov"],sofa:["sopha","soffa"],"coffee table":["cofee table","coffe table"],bed:["bad","bedd"],books:["boks","bookes"]};
+
+/* missing letters: positions to hide */
+const GAPS={wardrobe:[1,5],kitchen:[2,3],mirror:[1,4],washbasin:[1,5],fridge:[3],cooker:[1,2],armchair:[2,6],window:[4],toilet:[1,2],carpet:[4],paintings:[2,7],bookcase:[1,4]};
+const VOW="aeiouy".split(""), CON="bcdghklmnrstw".split("");
+
+let matchState=null, spells=[];
+
+function init(){
+  closePop(); $("result").style.display="none"; $("score").textContent="";
+  document.querySelectorAll(".sec-score").forEach(s=>s.textContent="");
+
+  /* 1 matching */
+  const mw=pick(W.slice(4),8); const L=$("mL"),R=$("mR"); L.innerHTML="";R.innerHTML="";
+  matchState={sel:null,done:0,total:8,mistakes:0};
+  shuffle([...mw]).forEach(w=>{const b=document.createElement("div");b.className="m";b.textContent=w[2]+" "+w[0];b.dataset.k=w[0];L.appendChild(b);
+    b.onclick=()=>{if(b.classList.contains("done"))return;L.querySelectorAll(".m").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");matchState.sel=b;};});
+  shuffle([...mw]).forEach(w=>{const b=document.createElement("div");b.className="m";b.textContent=w[1];b.dataset.k=w[0];R.appendChild(b);
+    b.onclick=()=>{const s=matchState.sel;if(!s||b.classList.contains("done"))return;
+      if(s.dataset.k===b.dataset.k){s.classList.remove("sel");s.classList.add("done");b.classList.add("done");matchState.sel=null;matchState.done++;
+        $("s1").textContent=`✔ ${matchState.done}/8`;}
+      else{matchState.mistakes++;b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),600);}};});
+
+  /* 2 correct spelling */
+  const l2=$("t2list"); l2.innerHTML="";
+  pick(W,10).forEach(w=>{const li=document.createElement("li");li.innerHTML=`<span class="e">${w[2]}</span>${w[1]} — `;li.appendChild(makeBlank(w[0],WRONG[w[0]]));l2.appendChild(li);});
+
+  /* 3 missing letters */
+  const l3=$("t3list"); l3.innerHTML="";
+  Object.keys(GAPS).forEach(en=>{
+    const w=W.find(x=>x[0]===en); const li=document.createElement("li");
+    li.innerHTML=`<span class="e">${w[2]}</span><i>${w[1]}</i><br>`; const wd=document.createElement("span"); wd.className="word";
+    [...en].forEach((ch,i)=>{
+      if(GAPS[en].includes(i)){const pool=VOW.includes(ch)?VOW:CON;const opts=pick(pool.filter(x=>x!==ch),3);wd.appendChild(makeBlank(ch,opts,"let"));}
+      else wd.appendChild(document.createTextNode(ch));
+    });
+    li.appendChild(wd); l3.appendChild(li);
+  });
+
+  /* 4 picture -> word */
+  const l4=$("t4list"); l4.innerHTML="";
+  pick(W.slice(4),8).forEach(w=>{const others=pick(W.filter(x=>x[0]!==w[0]&&x[2]!==w[2]).map(x=>x[0]),2);
+    const li=document.createElement("li");li.innerHTML=`<span class="e" style="font-size:2rem">${w[2]}</span> `;li.appendChild(makeBlank(w[0],others));l4.appendChild(li);});
+
+  /* 5 rooms */
+  const l5=$("t5list"); l5.innerHTML=""; const rooms=["bedroom","bathroom","kitchen","living room"];
+  pick(W.slice(4).filter(w=>w[0]!=="table"),8).forEach(w=>{const li=document.createElement("li");
+    li.innerHTML=`${w[2]} <b>${w[0]}</b> → `;li.appendChild(makeBlank(w[3],rooms.filter(r=>r!==w[3])));l5.appendChild(li);});
+
+  /* 6 spell with extra letters */
+  const t6=$("t6"); t6.innerHTML=""; spells=[];
+  pick(W,8).forEach((w,idx)=>{
+    const en=w[0], box=document.createElement("div"); box.className="sp";
+    box.innerHTML=`<span class="e">${w[2]}</span><span class="ru">${w[1]}</span> <span class="ans"></span><div class="slots"></div><div class="letters"></div>`;
+    const slotsEl=box.querySelector(".slots"), lettersEl=box.querySelector(".letters"), slots=[];
+    [...en].forEach(ch=>{ if(ch===" "){const g=document.createElement("div");g.className="gap";slotsEl.appendChild(g);return;}
+      const s=document.createElement("div");s.className="slot";s.btn=null;
+      s.onclick=()=>{if(s.btn){s.btn.classList.remove("used");s.btn=null;s.textContent="";box.classList.remove("ok","bad");mark();}};
+      slotsEl.appendChild(s);slots.push(s);});
+    const extra=pick("abcdefghiklmnoprstuw".split(""),2);
+    shuffle([...en.replace(/ /g,""),...extra]).forEach(ch=>{const b=document.createElement("button");b.className="l";b.textContent=ch;
+      b.onclick=()=>{const s=slots.find(x=>!x.btn);if(!s)return;s.btn=b;s.textContent=ch;b.classList.add("used");box.classList.remove("ok","bad");mark();};
+      lettersEl.appendChild(b);});
+    function mark(){slots.forEach(x=>x.classList.remove("next"));const s=slots.find(x=>!x.btn);if(s)s.classList.add("next");}
+    mark(); t6.appendChild(box); spells.push({box,slots,en:en.replace(/ /g,""),full:en});
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function checkAll(){
+  closePop(); let right=0,total=0;
+  ["t2","t3","t4","t5"].forEach(id=>{let r=0,t=0;
+    $(id).querySelectorAll(".g").forEach(g=>{t++;g.classList.remove("ok","bad");if(g.dataset.v===g.dataset.a){r++;g.classList.add("ok");}else g.classList.add("bad");});
+    document.querySelector(`[data-for="${id}"]`).textContent=`✔ ${r}/${t}`; right+=r; total+=t;});
+  right+=matchState.done; total+=matchState.total; $("s1").textContent=`✔ ${matchState.done}/8`;
+  let r6=0; spells.forEach(s=>{s.box.classList.remove("ok","bad");if(s.slots.map(x=>x.textContent).join("")===s.en){r6++;s.box.classList.add("ok");}else s.box.classList.add("bad");});
+  $("s6").textContent=`✔ ${r6}/${spells.length}`; right+=r6; total+=spells.length;
+  $("score").textContent=`Верно: ${right} из ${total}`;
+  const p=right/total, mark=p>=0.9?"5 🌟":p>=0.75?"4 👍":p>=0.5?"3 🙂":"2 — повтори словарик 📚";
+  $("result").innerHTML=`Результат: ${right} из ${total}. Оценка: ${mark}`; $("result").style.display="block";
+}
+function showAnswers(){
+  closePop();
+  document.querySelectorAll(".g").forEach(g=>{if(g.dataset.v!==g.dataset.a){g.textContent=g.dataset.a;g.dataset.v=g.dataset.a;g.classList.remove("bad","filled");g.classList.add("ok");}});
+  spells.forEach(s=>{if(s.slots.map(x=>x.textContent).join("")!==s.en)s.box.querySelector(".ans").textContent="→ "+s.full;});
+  document.querySelectorAll("#mL .m:not(.done)").forEach(l=>{const r=[...document.querySelectorAll("#mR .m")].find(x=>x.dataset.k===l.dataset.k);
+    l.classList.add("done");r.classList.add("done");matchState.done++;});
+}
+init();
+</script>
+</body>
+</html>
