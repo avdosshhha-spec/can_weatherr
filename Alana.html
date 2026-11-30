@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family &amp; Friends — Worksheet 4a/4b</title>
+<style>
+  :root{--ink:#1f2430;--muted:#5d6475;--paper:#fffdf8;--line:#e6e0d4;--g:#4caf3a;--g2:#2e7d32;--accent2:#2f6fb5;--ok:#1e8a4c;--bad:#c0392b;--soft:#eef8ea}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#eef3e6;line-height:1.6;user-select:none;-webkit-user-select:none}
+  .sheet{max-width:860px;margin:0 auto;background:var(--paper);padding:22px 18px 40px;min-height:100vh}
+  header{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--g);padding-bottom:10px}
+  .badge{background:var(--g);color:#fff;font-weight:800;font-size:1.5rem;border-radius:12px;padding:6px 12px}
+  h1{margin:0;font-size:1.8rem;color:var(--g2)}
+  .sub{color:var(--muted);font-size:.95rem}
+  .howto{background:#fff6cf;border:1px solid #f2c94c;border-radius:8px;padding:8px 12px;font-size:.92rem;margin:12px 0}
+  h2{font-size:1.25rem;margin:30px 0 8px;padding:8px 12px;border-radius:8px;color:#fff;background:var(--g2)}
+  .rule{background:var(--soft);border-left:5px solid var(--g);border-radius:8px;padding:10px 14px;margin:12px 0 6px;user-select:text}
+  .rule h3{margin:0 0 6px;color:var(--g2);font-size:1.1rem}
+  .ex{font-style:italic;color:#38475d}
+  b.r{color:#d9473b}
+  table.t{border-collapse:collapse;width:100%;background:#fff;font-size:.95rem;margin:6px 0}
+  table.t th{background:#d7eccd;padding:5px 8px;border:1px solid #bcd9ad}
+  table.t td{border:1px solid #bcd9ad;padding:5px 8px;vertical-align:top}
+  .chips span{display:inline-block;background:#fff;border:1px solid #bcd9ad;border-radius:14px;padding:2px 10px;margin:3px 4px 3px 0;font-size:.92rem}
+
+  .task{margin:12px 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .task h3{margin:0 0 10px;font-size:1.05rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--accent2);color:#fff;font-weight:700;flex:none}
+  .sec-score{font-size:.85rem;font-weight:700;color:var(--accent2);margin-left:auto}
+  ol.items{margin:0;padding-left:22px;columns:2;column-gap:28px}
+  ol.items.one{columns:1}
+  ol.items li{margin:9px 0;break-inside:avoid}
+  .e{font-size:1.4rem;vertical-align:middle}
+  .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+  .person{background:#fff8e6;border:1px solid #f2c94c;border-radius:10px;padding:6px 8px;text-align:center;font-size:.9rem}
+  .person .e{font-size:2.2rem;display:block}
+  .tree{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:10px;font-size:.92rem}
+  .tree .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .tree .p{background:#eef8ea;border:1px solid #bcd9ad;border-radius:10px;padding:4px 10px;text-align:center}
+  .tree .p .e{display:block;font-size:1.7rem}
+  .tree .lnk{color:var(--muted);font-size:.8rem}
+
+  .g{display:inline-block;min-width:76px;padding:1px 10px;margin:0 2px;border:2px dashed #9aa1b0;border-radius:8px;cursor:pointer;color:#9aa1b0;font-weight:600;text-align:center;background:#fafbfd}
+  .g:hover,.g.open{border-color:var(--accent2);background:#eaf2fb}
+  .g.filled{border-style:solid;border-color:var(--accent2);color:var(--accent2);background:#fff}
+  .g.ok{border-color:var(--ok);color:var(--ok);background:#e8f6ee}
+  .g.bad{border-color:var(--bad);color:var(--bad);background:#fdecea}
+  .g.small{min-width:48px}
+  #pop{position:absolute;z-index:50;display:none;background:#fff;border:1px solid #c9d3e3;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px;max-width:330px}
+  #pop button{margin:3px;padding:6px 12px;border-radius:7px;border:1px solid #c9d3e3;background:#f6f9fd;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+  #pop button:hover{background:var(--accent2);color:#fff}
+
+  .build{margin:8px 0 14px}
+  .line{min-height:44px;border-bottom:2px solid #9aa1b0;padding:4px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .line.ok{border-color:var(--ok);background:#e8f6ee}.line.bad{border-color:var(--bad);background:#fdecea}
+  .line:empty::before{content:"нажимай на слова ниже…";color:#aab;font-size:.9rem}
+  .bank{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tile{padding:5px 11px;border-radius:7px;background:#ffe9c7;border:1px solid #e6b866;font-weight:600;cursor:pointer}
+  .line .tile{background:#dcebfa;border-color:#9cbde3}
+
+  .controls{position:sticky;bottom:0;background:rgba(255,253,248,.97);border-top:1px solid var(--line);padding:10px 0;margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:40}
+  .btn{font:inherit;font-weight:600;border:none;border-radius:8px;padding:9px 16px;cursor:pointer;color:#fff;background:var(--accent2)}
+  .btn.alt{background:#7a8191}.btn.red{background:#d9473b}
+  .score{font-weight:700;margin-left:auto}
+  .star{display:none;text-align:center;font-size:1.3rem;font-weight:700;color:var(--ok);margin-top:12px}
+  @media (max-width:600px){ol.items{columns:1}}
+  @media print{body{background:#fff}.controls,.howto{display:none}.task{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header><div class="badge">4a·4b</div><div><h1>Family &amp; Who’s who? 👨‍👩‍👧‍👦</h1><div class="sub">Spotlight 5 · Модуль 4: характер, can, местоимения, внешность, ’s / whose, повелительное наклонение</div></div></header>
+<div class="howto">🖱 <b>Как решать:</b> сначала прочитай правило, потом сделай задание под ним. Нажми на рамку «? ▾» и выбери ответ. В заданиях «Build» нажимай на слова по порядку, а чтобы убрать слово, нажми на него ещё раз. В конце нажми <b>«Проверить»</b>.</div>
+
+<!-- ========== 1. ADJECTIVES ========== -->
+<h2>1 · Какой он? Прилагательные о характере</h2>
+<div class="rule">
+  <h3>📖 Правило</h3>
+  Чтобы описать характер человека, используем <b>прилагательные</b> после <b>is</b>: <span class="ex">My sister <b>is</b> funny. He’s very clever.</span><br>
+  Спросить о характере: <b class="r">What’s he like?</b> — <span class="ex">He’s kind and friendly.</span>
+  <div class="chips" style="margin-top:6px">
+    <span>😎 cool — классный</span><span>🤗 kind — добрый</span><span>🍬 sweet — милый</span><span>🧠 clever — умный</span>
+    <span>😊 friendly — дружелюбный</span><span>📢 noisy — шумный</span><span>😂 funny — смешной</span><span>😈 naughty — непослушный</span><span>💗 caring — заботливый</span>
+  </div>
+</div>
+<div class="task" data-sec="1">
+  <h3><span class="num">1</span> Choose the right word.</h3>
+  <ol class="items one">
+    <li>😂 My grandpa tells jokes. He’s very <span class="g" data-a="funny" data-o="noisy|naughty"></span>.</li>
+    <li>🧠 Kate can speak five languages. She’s <span class="g" data-a="clever" data-o="sweet|noisy"></span>.</li>
+    <li>📢 My baby sister cries all day. She’s very <span class="g" data-a="noisy" data-o="clever|kind"></span>.</li>
+    <li>😈 Tom never listens to his mum. He’s <span class="g" data-a="naughty" data-o="caring|friendly"></span>.</li>
+    <li>💗 Mum always looks after us. She’s very <span class="g" data-a="caring" data-o="naughty|noisy"></span>.</li>
+  </ol>
+</div>
+
+<!-- ========== 2. CAN ========== -->
+<h2>2 · Can / can’t — умею, могу</h2>
+<div class="rule">
+  <h3>📖 Правило</h3>
+  <b>can</b> = «умею, могу», <b>can’t</b> (= cannot) = «не умею, не могу». Форма одна для всех: I, you, he, she, we, they.<br>
+  После <b>can</b> идёт глагол <b>без to</b> и <b>без -s</b>: <span class="ex">She <b>can swim</b>.</span> ❌ <s>She can swims.</s>
+  <table class="t">
+    <tr><th>✅ Утверждение</th><th>❌ Отрицание</th><th>❓ Вопрос</th><th>💬 Краткий ответ</th></tr>
+    <tr><td>He <b class="r">can</b> sing.</td><td>He <b class="r">can’t</b> sing.</td><td><b class="r">Can</b> he sing?</td><td>Yes, he <b>can</b>. / No, he <b>can’t</b>.</td></tr>
+  </table>
+</div>
+<div class="task" data-sec="2">
+  <h3><span class="num">2</span> Look and choose <i>can</i> or <i>can’t</i>.</h3>
+  <ol class="items one">
+    <li>🎸 ✅ Jane <span class="g small" data-a="can" data-o="can't" data-keep></span> play the guitar.</li>
+    <li>👶 ❌ Baby Emma <span class="g small" data-a="can't" data-o="can" data-keep></span> walk.</li>
+    <li>🍪 ✅ Grandma <span class="g small" data-a="can" data-o="can't" data-keep></span> make cookies.</li>
+    <li>🗣 ❌ David <span class="g small" data-a="can't" data-o="can" data-keep></span> speak Russian.</li>
+    <li>❓ <span class="g small" data-a="Can" data-o="Does|Is"></span> you swim? — ✅ Yes, I <span class="g small" data-a="can" data-o="can't|do"></span>.</li>
+    <li>❓ Can your dad cook? — ❌ No, he <span class="g small" data-a="can't" data-o="can|isn't"></span>.</li>
+  </ol>
+</div>
+
+<!-- ========== 3. PRONOUNS ========== -->
+<h2>3 · Местоимения: I / me / my</h2>
+<div class="rule">
+  <h3>📖 Правило</h3>
+  <b>Кто?</b> (subject pronouns) — стоят <b>перед глаголом</b>: <span class="ex"><b>She</b> sings well.</span><br>
+  <b>Кого? Кому?</b> (object pronouns) — стоят <b>после глагола</b> или после слова <i>at, to, with</i>: <span class="ex">Listen to <b>her</b>! Look at <b>him</b>.</span><br>
+  <b>Чей?</b> (possessive adjectives) — стоят <b>перед предметом</b>: <span class="ex">This is <b>my</b> book.</span>
+  <table class="t">
+    <tr><th>Кто? (перед глаголом)</th><th>Кого? Кому? (после глагола)</th><th>Чей? (перед предметом)</th></tr>
+    <tr><td>I — я</td><td>me — меня, мне</td><td>my — мой</td></tr>
+    <tr><td>you — ты</td><td>you — тебя, тебе</td><td>your — твой</td></tr>
+    <tr><td>he — он</td><td>him — его, ему</td><td>his — его</td></tr>
+    <tr><td>she — она</td><td>her — её, ей</td><td>her — её</td></tr>
+    <tr><td>it — оно</td><td>it — его, ему</td><td>its — его, её</td></tr>
+    <tr><td>we — мы</td><td>us — нас, нам</td><td>our — наш</td></tr>
+    <tr><td>they — они</td><td>them — их, им</td><td>their — их</td></tr>
+  </table>
+</div>
+<div class="task" data-sec="3">
+  <h3><span class="num">3</span> Choose the correct word.</h3>
+  <ol class="items one">
+    <li>👦 This is my brother. Look at <span class="g small" data-a="him" data-o="he|his"></span>.</li>
+    <li>🍕 My favourite food is pizza. I love <span class="g small" data-a="it" data-o="its|them"></span>!</li>
+    <li>👧 Ann’s my friend. I see <span class="g small" data-a="her" data-o="she|hers"></span> every summer.</li>
+    <li>👫 Tom and Sam are here. Can you help <span class="g small" data-a="them" data-o="they|their"></span>?</li>
+    <li>👦 Look at that boy. What’s <span class="g small" data-a="his" data-o="him|he"></span> name?</li>
+    <li>📘 This is <span class="g small" data-a="your" data-o="you|yours"></span> book. It’s got your name in it.</li>
+    <li>👨‍👩‍👧 Mum, can you give <span class="g small" data-a="us" data-o="we|our"></span> some cake?</li>
+  </ol>
+</div>
+
+<!-- ========== 4. APPEARANCE ========== -->
+<h2>4 · Внешность — Appearance</h2>
+<div class="rule">
+  <h3>📖 Правило</h3>
+  <b>Рост и фигура</b> — с глаголом <b class="r">is</b>: <span class="ex">He <b>is</b> tall and thin.</span><br>
+  <b>Волосы, глаза, нос, усы</b> — с <b class="r">has got</b> или со словом <b class="r">with</b>: <span class="ex">She <b>has got</b> long hair. / She’s tall <b>with</b> long hair.</span>
+  <div class="chips" style="margin-top:6px">
+    <span>📏 Height (рост): tall — высокий, short — низкий</span>
+    <span>⚖️ Build (фигура): thin — худой, plump — пухлый, fat — толстый</span>
+    <span>💇 Hair (волосы): long, short, fair (светлые), brown, red, black</span>
+    <span>👃 Face (лицо): big/small nose, big/small mouth, big eyes, blue eyes, a moustache — усы, long ears</span>
+  </div>
+</div>
+<div class="task" data-sec="4">
+  <h3><span class="num">4</span> Look at the people and complete.</h3>
+  <div class="people">
+    <div class="person"><span class="e">🧔‍♂️</span><b>Max</b><br>tall · thin · black hair · moustache</div>
+    <div class="person"><span class="e">👩‍🦰</span><b>Lucy</b><br>short · thin · red hair</div>
+    <div class="person"><span class="e">👱‍♂️</span><b>Bob</b><br>short · plump · fair hair</div>
+  </div>
+  <ol class="items one">
+    <li>Max <span class="g small" data-a="is" data-o="has got" data-keep></span> tall and thin.</li>
+    <li>Max <span class="g" data-a="has got" data-o="is" data-keep></span> a moustache.</li>
+    <li>Lucy is short <span class="g small" data-a="with" data-o="has|and got"></span> red hair.</li>
+    <li>Bob is short and <span class="g" data-a="plump" data-o="thin|tall"></span>.</li>
+    <li>Bob has got <span class="g" data-a="fair" data-o="red|black"></span> hair.</li>
+    <li>❓ Is Max tall? — <span class="g" data-a="Yes, he is." data-o="Yes, he has.|No, he isn't."></span></li>
+    <li>❓ Has Lucy got red hair? — <span class="g" data-a="Yes, she has." data-o="Yes, she is.|No, she hasn't."></span></li>
+  </ol>
+</div>
+
+<!-- ========== 5. 'S / WHOSE ========== -->
+<h2>5 · Чей? — ’s / s’ и Whose</h2>
+<div class="rule">
+  <h3>📖 Правило</h3>
+  Чтобы сказать, <b>чей</b> предмет или <b>чей</b> родственник, добавляем к имени <b class="r">’s</b>: <span class="ex">Bill<b>’s</b> brother — брат Билла, Ann<b>’s</b> room — комната Анны.</span><br>
+  Если владельцев двое: <span class="ex">Mary and Helen<b>’s</b> mum</span> — ’s ставим только в конце.<br>
+  Если слово во множественном числе уже кончается на <b>-s</b>, ставим только <b class="r">’</b>: <span class="ex">the boys<b>’</b> ball</span>. Но: <span class="ex">the men<b>’s</b> car, the children<b>’s</b> toys</span>.<br>
+  Вопрос «чей?» = <b class="r">Whose?</b> <span class="ex">Whose brother is Joe? — Kate and Sally’s.</span>
+</div>
+<div class="task" data-sec="5">
+  <h3><span class="num">5</span> Look at the family tree and answer.</h3>
+  <div class="tree">
+    <div class="row"><div class="p"><span class="e">👴</span>George</div><span class="lnk">+</span><div class="p"><span class="e">👵</span>Lyn</div></div>
+    <div class="lnk">↓ their daughter Sarah ↓</div>
+    <div class="row"><div class="p"><span class="e">👨</span>Kevin</div><span class="lnk">+</span><div class="p"><span class="e">👩</span>Sarah</div></div>
+    <div class="lnk">↓ their children ↓</div>
+    <div class="row"><div class="p"><span class="e">👧</span>Sally</div><div class="p"><span class="e">👦</span>Joe</div><div class="p"><span class="e">👧</span>Kate</div></div>
+  </div>
+  <ol class="items one">
+    <li>Who’s Sarah? — She’s <span class="g" data-a="Kate's" data-o="Kates|Kate"></span> mother.</li>
+    <li>Who’s Kevin? — He’s <span class="g" data-a="Sarah's" data-o="Sarahs'|Sarah"></span> husband.</li>
+    <li>Who’s George? — He’s <span class="g" data-a="Joe's" data-o="Joes|Joe"></span> grandfather.</li>
+    <li><span class="g" data-a="Whose" data-o="Who|Who's"></span> brother is Joe? — Kate and Sally’s.</li>
+    <li>This is my two brothers’ room. → the <span class="g" data-a="boys'" data-o="boy's|boys's"></span> room</li>
+    <li>The car of the men → the <span class="g" data-a="men's" data-o="mens'|mens"></span> car</li>
+  </ol>
+</div>
+
+<!-- ========== 6. IMPERATIVE ========== -->
+<h2>6 · Повелительное наклонение — Imperative</h2>
+<div class="rule">
+  <h3>📖 Правило</h3>
+  Чтобы <b>попросить</b> или <b>приказать</b>, начинаем предложение просто с глагола, без <i>you</i>:
+  <span class="ex"><b>Come</b> here, please! <b>Sit</b> down. <b>Close</b> the window, please.</span><br>
+  Чтобы <b>запретить</b> («не делай»), ставим впереди <b class="r">Don’t</b>: <span class="ex"><b>Don’t</b> talk now! <b>Don’t</b> look at him.</span><br>
+  💡 Слово <b>please</b> делает просьбу вежливой.
+</div>
+<div class="task" data-sec="6">
+  <h3><span class="num">6</span> ✓ = do it, ✗ = don’t do it. Choose.</h3>
+  <ol class="items one">
+    <li>🪟 close the window (✓) → <span class="g" data-a="Close" data-o="Don't close|You close"></span> the window, please.</li>
+    <li>👀 look at him (✗) → <span class="g" data-a="Don't look" data-o="Look|Not look"></span> at him.</li>
+    <li>🪑 sit down (✓) → <span class="g" data-a="Sit" data-o="Don't sit|Sits"></span> down, please.</li>
+    <li>🤫 be quiet (✓) → <span class="g" data-a="Be" data-o="Don't be|Is"></span> quiet, please.</li>
+    <li>🎸 play the guitar (✗) → <span class="g" data-a="Don't play" data-o="Play|No play"></span> the guitar now.</li>
+    <li>🧍 stand up (✗) → <span class="g" data-a="Don't stand" data-o="Stand|Not stand"></span> up.</li>
+  </ol>
+</div>
+
+<!-- ========== 7. BUILD ========== -->
+<h2>7 · Build the sentences 🧩</h2>
+<div class="task" data-sec="7">
+  <h3><span class="num">7</span> Click the words in the right order.</h3>
+  <div class="build" data-a="My sister can play the piano ."></div>
+  <div class="build" data-a="He is tall with fair hair ."></div>
+  <div class="build" data-a="This is Kate's brother ."></div>
+  <div class="build" data-a="Don't talk now , please !"></div>
+</div>
+
+<div class="star" id="star">🌟 Excellent! Всё правильно! 🌟</div>
+
+<div class="controls">
+  <button class="btn" onclick="checkAll()">✔ Проверить</button>
+  <button class="btn alt" onclick="showAnswers()">Показать ответы</button>
+  <button class="btn red" onclick="resetAll()">Начать заново</button>
+  <span class="score" id="score"></span>
+</div>
+</div>
+<div id="pop"></div>
+
+<script>
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const pop=document.getElementById("pop"); let current=null;
+  const blanks=[...document.querySelectorAll(".g")];
+  function clearBlank(g){g.textContent="? ▾";g.dataset.v="";g.classList.remove("filled","ok","bad");}
+  blanks.forEach(g=>{clearBlank(g);g.addEventListener("click",e=>{e.stopPropagation();openPop(g);});});
+  function openPop(g){
+    if(current)current.classList.remove("open"); current=g; g.classList.add("open");
+    let opts=[g.dataset.a,...g.dataset.o.split("|")];
+    opts=g.hasAttribute("data-keep")?opts.sort():shuffle(opts);
+    pop.innerHTML="";
+    opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;
+      b.onclick=ev=>{ev.stopPropagation();g.textContent=o;g.dataset.v=o;g.classList.remove("ok","bad","open");g.classList.add("filled");closePop();};
+      pop.appendChild(b);});
+    const r=g.getBoundingClientRect(); pop.style.display="block";
+    const maxLeft=window.scrollX+document.documentElement.clientWidth-pop.offsetWidth-8;
+    pop.style.left=Math.max(8,Math.min(r.left+window.scrollX,maxLeft))+"px";
+    pop.style.top=(r.bottom+window.scrollY+6)+"px";
+  }
+  function closePop(){pop.style.display="none";if(current)current.classList.remove("open");current=null;}
+  document.addEventListener("click",closePop); window.addEventListener("resize",closePop);
+
+  const builds=[...document.querySelectorAll(".build")];
+  function setupBuild(b){
+    b.innerHTML='<div class="line"></div><div class="bank"></div>';
+    const line=b.querySelector(".line"),bank=b.querySelector(".bank");
+    const words=b.dataset.a.split(" "); let order;
+    do{order=shuffle([...words]);}while(order.join(" ")===words.join(" "));
+    order.forEach(w=>{const t=document.createElement("span");t.className="tile";t.textContent=w;
+      t.onclick=()=>{(t.parentNode===bank?line:bank).appendChild(t);line.classList.remove("ok","bad");};bank.appendChild(t);});
+  }
+  builds.forEach(setupBuild);
+  const buildVal=b=>[...b.querySelectorAll(".line .tile")].map(t=>t.textContent).join(" ");
+
+  function checkAll(){
+    closePop(); let right=0,total=0;
+    document.querySelectorAll(".task[data-sec]").forEach(task=>{
+      let r=0,t=0;
+      task.querySelectorAll(".g").forEach(g=>{t++;g.classList.remove("ok","bad");
+        if(g.dataset.v===g.dataset.a){r++;g.classList.add("ok");}else g.classList.add("bad");});
+      task.querySelectorAll(".build").forEach(b=>{t++;const l=b.querySelector(".line");l.classList.remove("ok","bad");
+        if(buildVal(b)===b.dataset.a){r++;l.classList.add("ok");}else l.classList.add("bad");});
+      right+=r; total+=t;
+      let s=task.querySelector(".sec-score");
+      if(!s){s=document.createElement("span");s.className="sec-score";task.querySelector("h3").appendChild(s);}
+      s.textContent=`✔ ${r}/${t}`;
+    });
+    document.getElementById("score").textContent=`Верно: ${right} из ${total}`;
+    document.getElementById("star").style.display = right===total ? "block":"none";
+  }
+  function showAnswers(){
+    closePop();
+    blanks.forEach(g=>{if(g.dataset.v!==g.dataset.a){g.textContent=g.dataset.a;g.dataset.v=g.dataset.a;g.classList.remove("bad","filled");g.classList.add("ok");}});
+    builds.forEach(b=>{if(buildVal(b)!==b.dataset.a){const l=b.querySelector(".line"),bank=b.querySelector(".bank");
+      [...l.children].forEach(t=>bank.appendChild(t));
+      b.dataset.a.split(" ").forEach(w=>{const t=[...bank.children].find(x=>x.textContent===w);if(t)l.appendChild(t);});
+      l.classList.remove("bad");l.classList.add("ok");}});
+  }
+  function resetAll(){
+    closePop(); blanks.forEach(clearBlank); builds.forEach(setupBuild);
+    document.querySelectorAll(".sec-score").forEach(s=>s.remove());
+    document.getElementById("score").textContent=""; document.getElementById("star").style.display="none";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+</script>
+</body>
+</html>
