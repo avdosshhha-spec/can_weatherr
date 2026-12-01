@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pause the Past</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: a video player metaphor. Past Continuous = paused frame (long blue bar), Past Simple = red flash (short event). Film-strip edges on rule cards */
+:root{
+  --bg:#eef3f7; --paper:#ffffff; --ink:#15202b; --muted:#56657a; --line:#d6e0ea;
+  --cont:#2f7cf6; --cont-s:#d9e8ff; --simp:#ff4d3d; --simp-s:#ffe0dc; --sun:#ffc93c; --sun-s:#fff1c6; --mint:#1fbf8f; --mint-s:#d3f5e9; --vio:#8b6cf7; --vio-s:#e7e0ff;
+  --ok:#0e9f62; --ok-s:#d6f6e7; --bad:#e23b3b; --bad-s:#ffe1e1;
+  --display:"Rubik","Nunito",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;font-weight:700}
+.wrap{max-width:820px;margin:0 auto;padding-block:24px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink)}
+
+/* hero: video player */
+.hero{overflow:hidden;background:var(--ink);color:var(--paper)}
+.screen{padding:22px 22px 16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.rec{position:absolute;right:18px;top:18px;font-family:var(--display);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--simp)}
+.rec i{width:12px;height:12px;border-radius:50%;background:var(--simp);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.kick{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun)}
+.hero h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(34px,8vw,56px);line-height:1}
+.hero h1 .p{display:inline-block;background:var(--cont);padding:0 10px;border-radius:10px}
+.hero p{margin:0;color:#cfd9e4;max-width:52ch}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 22px 14px;border-top:1.5px solid #34465a}
+.controls .btnp{width:34px;height:34px;border-radius:50%;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-size:14px;flex:none}
+.scrub{flex:1;height:8px;border-radius:99px;background:#34465a;position:relative}
+.scrub b{position:absolute;inset:0 auto 0 0;width:0;background:var(--simp);border-radius:99px;transition:width .4s}
+.scrub span{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--paper);transform:translate(-50%,-50%);left:0;transition:left .4s}
+.controls .time{font-family:var(--display);font-size:13px;font-variant-numeric:tabular-nums;color:#cfd9e4;white-space:nowrap}
+.nav{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 18px}
+.nav a{font-size:14px;font-weight:800;text-decoration:none;color:var(--ink);background:var(--c);border-radius:999px;padding:3px 12px}
+.rubtn{font:inherit;font-family:var(--display);font-weight:700;font-size:12px;line-height:1;border:2px solid var(--ink);border-radius:6px;padding:3px 6px;background:var(--paper);color:var(--ink);cursor:pointer;vertical-align:middle;box-shadow:0 2px 0 var(--ink)}
+.rubtn[aria-expanded="true"]{background:var(--sun)}
+.rubtn.demo{cursor:default;box-shadow:none}
+.rutxt{font-size:15px;color:var(--vio);background:var(--vio-s);border-radius:8px;padding:2px 10px;margin-top:4px;line-height:1.5}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+
+/* step headings */
+.topic{display:flex;align-items:center;gap:12px;scroll-margin-top:12px;margin-top:6px}
+.topic .no{flex:none;width:46px;height:46px;border-radius:12px;background:var(--c);border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:20px}
+.topic h2{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(22px,5vw,30px);line-height:1.1}
+.topic h2 small{display:block;font-family:var(--body);font-size:14px;color:var(--muted)}
+
+/* rule cards with film-strip edge */
+.rule{position:relative;padding:18px 18px 18px 34px;display:flex;flex-direction:column;gap:12px}
+.rule::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;background:var(--ink);border-radius:15px 0 0 15px}
+.rule::after{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:8px;background:repeating-linear-gradient(var(--paper) 0 8px,transparent 8px 18px);border-radius:2px}
+.rule h3{margin:0;font-family:var(--display);font-size:19px}
+.rule p{margin:0}
+.big{font-size:19px}
+.ex{font-style:italic}
+.ex b{font-style:normal;border-radius:4px;padding:0 3px}
+.bc{background:var(--cont-s);color:#134aa6}
+.bs{background:var(--simp-s);color:#b3261e}
+.formula{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:18px}
+.formula span{border:2px solid var(--ink);border-radius:10px;padding:2px 10px;background:var(--c,#fff);font-weight:900}
+.formula .plus{border:0;background:none;padding:0}
+.table{display:grid;grid-template-columns:auto auto 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.table > *{padding:6px 10px;border-bottom:1.5px solid var(--line)}
+.table > :nth-last-child(-n+3){border-bottom:0}
+.table .h{background:var(--cont-s);font-family:var(--display);font-size:14px}
+.table .wa{font-weight:900;color:var(--cont)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.three div{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fbfcff;display:flex;flex-direction:column;gap:2px}
+.three b.t{font-family:var(--display);font-size:14px}
+.photo{display:flex;gap:12px;align-items:center;border:2px dashed var(--ink);border-radius:12px;padding:10px 12px;background:var(--sun-s)}
+.photo .cam{font-size:40px;line-height:1}
+.markers{display:flex;flex-wrap:wrap;gap:6px}
+.markers span{font-size:14px;border:1.5px solid var(--ink);border-radius:8px;padding:1px 8px;background:var(--c)}
+.tip{border:2px dashed var(--ink);border-radius:12px;padding:10px 12px;background:#fbfcff}
+
+/* timeline */
+.tl{position:relative;height:118px;border-radius:12px;background:#f6f9fc;border:2px solid var(--ink);overflow:hidden}
+.tl .axis{position:absolute;left:12px;right:12px;bottom:22px;height:3px;background:var(--ink)}
+.tl .axis::after{content:"";position:absolute;right:-2px;top:-5px;border:6px solid transparent;border-left:10px solid var(--ink)}
+.tl .lbl{position:absolute;bottom:2px;font-size:12px;color:var(--muted)}
+.tl .long{position:absolute;bottom:34px;height:30px;border-radius:8px;background:var(--cont);color:#fff;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden}
+.tl .long.b2{background:var(--mint)}
+.tl .flash{position:absolute;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.tl .flash i{font-style:normal;font-size:12px;font-weight:900;background:var(--simp);color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tl .flash s{display:block;width:3px;height:70px;background:var(--simp);text-decoration:none}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+
+/* tasks */
+.task{overflow:hidden}
+.thead{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:2.5px solid var(--ink);background:#fbfcff}
+.thead .tag{flex:none;font-family:var(--display);font-weight:900;font-size:13px;background:var(--c);border:2px solid var(--ink);border-radius:8px;padding:1px 8px}
+.thead h3{margin:0;font-family:var(--display);font-weight:700;font-size:17px;line-height:1.25;flex:1;min-width:0}
+.thead h3 small{display:block;font-family:var(--body);font-size:14px;color:var(--muted)}
+.pts{flex:none;font-family:var(--display);font-weight:700;font-size:13px;background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbody{padding:16px;display:flex;flex-direction:column;gap:14px}
+.hint{margin:0;font-size:14px;color:var(--muted)}
+ol.items{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+ol.items>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:start}
+.num{width:28px;height:28px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:13px;border-radius:8px;background:var(--ink);color:var(--paper)}
+.q{min-width:0;line-height:2}
+.emo{font-size:26px;vertical-align:middle;margin-right:4px}
+.opts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-weight:800;font-size:16px;line-height:1.3;text-align:left;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:4px 12px;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.opt:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 0 var(--ink)}
+button:disabled{cursor:default}
+.opt[aria-pressed="true"]{background:var(--vio-s);border-color:var(--vio);box-shadow:0 3px 0 var(--vio)}
+.right{background:var(--ok-s)!important;border-color:var(--ok)!important;box-shadow:0 3px 0 var(--ok)!important}
+.wrong{background:var(--bad-s)!important;border-color:var(--bad)!important;box-shadow:0 3px 0 var(--bad)!important;text-decoration:line-through}
+.inl{display:inline-flex;gap:5px;flex-wrap:wrap;vertical-align:middle;margin:2px 0}
+.inl .opt{padding:1px 9px;font-size:15px;box-shadow:0 2px 0 var(--ink)}
+.fb{grid-column:2;font-size:14px;font-weight:800;color:var(--ok)}
+.btn{font:inherit;font-family:var(--display);font-weight:700;font-size:15px;border:2px solid var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer;box-shadow:0 3px 0 var(--ink);color:var(--ink);background:var(--paper);white-space:nowrap}
+.btn.main{background:var(--ink);color:var(--paper)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.45}
+.brow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* house scene */
+.house{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:2.5px solid var(--ink);border-radius:14px;padding:10px;background:linear-gradient(#1d2a3a,#2c3e55);position:relative}
+.house .clock{grid-column:1/-1;text-align:center;font-family:var(--display);font-weight:700;color:var(--sun);font-size:15px}
+.room{background:#fdf6d8;border:2px solid var(--ink);border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.room .e{font-size:34px;line-height:1.1}
+.room b{font-size:13px}
+.room.done{background:var(--ok-s)}
+
+/* story */
+.story{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;background:#fffdf3;line-height:2.15;display:flex;flex-direction:column;gap:8px}
+.story p{margin:0}
+
+/* mock */
+.mock{border-color:var(--simp)}
+.mock .thead{background:var(--simp);color:#fff}
+.mock .thead h3 small{color:#ffe4e0}
+.grade{display:flex;gap:18px;align-items:center;flex-wrap:wrap;border:2.5px solid var(--ink);border-radius:16px;padding:14px;background:var(--sun-s)}
+.grade .g{width:92px;height:92px;border-radius:50%;border:5px double var(--gc);color:var(--gc);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:54px;transform:rotate(-10deg);background:#fff}
+.grade .txt{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}
+.grade .txt b{font-family:var(--display);font-size:22px}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding-top:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:5}
+.bar-in{max-width:820px;margin:0 auto;display:flex;gap:12px;align-items:center;font-family:var(--display);font-size:13px}
+.bar .scrub{background:#34465a}
+.toast{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--sun);color:var(--ink);border:2px solid var(--ink);font-family:var(--display);font-weight:700;font-size:15px;border-radius:10px;padding:7px 14px;z-index:9;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+.toast.show{opacity:1}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (max-width:560px){.three{grid-template-columns:1fr}.rule{padding-left:30px}.tl{height:128px}.tl .long{font-size:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card hero">
+    <div class="screen">
+      <span class="rec"><i></i>REC</span>
+      <span class="kick">Spotlight 7 · Module 4 · 4a–4b</span>
+      <h1>Pause the <span class="p">Past</span></h1>
+      <p>Новое время: <b>Past Continuous</b>. Сначала разбираемся по шагам, потом тренируемся. Всё только мышкой. Не знаешь слово? Нажми <span class="rubtn demo">RU</span>.</p>
+    </div>
+    <div class="controls"><span class="btnp" aria-hidden="true">▶</span><div class="scrub"><b id="hfill"></b><span id="hknob"></span></div><span class="time" id="htime">0 / 0</span></div>
+    <div class="nav"><a href="#s1" style="--c:var(--simp-s)">1 · Past Simple</a><a href="#s2" style="--c:var(--cont-s)">2 · Past Continuous</a><a href="#s3" style="--c:var(--sun-s)">3 · Вместе: when / while</a><a href="#test" style="--c:#fff">★ Тест</a></div>
+  </header>
+
+  <!-- STEP 1 -->
+  <div class="topic" id="s1" style="--c:var(--simp-s)"><span class="no">1</span><h2>Вспомним Past Simple<small>Ты это уже знаешь</small></h2></div>
+  <section class="card rule">
+    <p class="big">Past Simple — это действие, которое <b>случилось и закончилось</b> в прошлом. Как вспышка фотоаппарата 📸: щёлк, и всё.</p>
+    <div class="formula"><span style="--c:var(--simp-s)">played</span><span style="--c:var(--simp-s)">went</span><span style="--c:var(--simp-s)">saw</span><span style="--c:var(--simp-s)">came</span></div>
+    <p class="ex">Yesterday I <b class="bs">went</b> to school. — Вчера я ходил в школу.</p>
+    <div class="markers" style="--c:var(--simp-s)"><span>yesterday</span><span>last week</span><span>two days ago</span><span>in 2020</span></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <div class="topic" id="s2" style="--c:var(--cont-s)"><span class="no">2</span><h2>Новое: Past Continuous<small>Прошедшее длительное время</small></h2></div>
+  <section class="card rule">
+    <h3>🎬 Что это?</h3>
+    <p class="big">Past Continuous — действие, которое <b>длилось, было в процессе</b> в какой-то момент в прошлом. Представь, что ты поставил видео на <b>паузу ⏸</b> и смотришь, кто что делал в эту секунду.</p>
+    <div class="photo"><span class="cam">⏸</span><div><b>Вчера в 8 вечера</b> я смотрел телевизор (был в процессе).<br><span class="ex">At 8 o'clock yesterday I <b class="bc">was watching</b> TV.</span></div></div>
+    <h3>🔧 Как построить?</h3>
+    <div class="formula"><span style="--c:var(--cont-s)">was / were</span><span class="plus">+</span><span style="--c:var(--sun-s)">глагол + ing</span></div>
+    <div class="table">
+      <span class="h">Кто</span><span class="h">was / were</span><span class="h">пример</span>
+      <span>I, he, she, it</span><span class="wa">was</span><span>She <b>was</b> read<u>ing</u>.</span>
+      <span>you, we, they</span><span class="wa">were</span><span>They <b>were</b> play<u>ing</u>.</span>
+    </div>
+    <div class="three">
+      <div><b class="t">➕ утверждение</b><span>He <b>was</b> sleeping.</span><span class="ex">Он спал.</span></div>
+      <div><b class="t">➖ отрицание</b><span>He <b>wasn't</b> sleeping.</span><span class="ex">Он не спал.</span></div>
+      <div><b class="t">❓ вопрос</b><span><b>Was</b> he sleeping?</span><span class="ex">Он спал?</span></div>
+    </div>
+    <div class="tip">✏️ Как добавить -ing: <b>play → playing</b> · <b>write → writing</b> (е убираем) · <b>swim → swimming</b>, <b>run → running</b>, <b>sit → sitting</b> (букву удваиваем).</div>
+    <div class="markers" style="--c:var(--cont-s)"><span>at 8 o'clock yesterday</span><span>at that moment</span><span>all day yesterday</span><span>while</span></div>
+  </section>
+  <section class="card task" id="k-w"></section>
+  <section class="card task" id="k-ing"></section>
+  <section class="card task" id="k-house"></section>
+
+  <!-- STEP 3 -->
+  <div class="topic" id="s3" style="--c:var(--sun-s)"><span class="no">3</span><h2>Past Continuous + Past Simple<small>Самое главное в теме</small></h2></div>
+  <section class="card rule">
+    <h3>⚡ Длинное действие прервали коротким</h3>
+    <div class="tl" aria-label="Таймлайн: я шёл домой (длинная синяя полоса), начался дождь (красная вспышка)">
+      <div class="long" style="left:6%;width:72%">I was walking home… (шёл)</div>
+      <div class="flash" style="left:52%"><i>⚡ it started to rain</i><s></s></div>
+      <div class="axis"></div><span class="lbl" style="left:12px">вчера</span><span class="lbl" style="right:16px">сейчас →</span>
+    </div>
+    <p class="ex big">I <b class="bc">was walking</b> home <b>when</b> it <b class="bs">started</b> to rain.</p>
+    <p>Я <b>шёл</b> домой (долго, процесс), <b>когда</b> начался дождь (раз, и случилось).</p>
+    <div class="legend"><span style="--c:var(--cont)">длинное = Past Continuous</span><span style="--c:var(--simp)">короткое = Past Simple</span></div>
+
+    <h3>👯 Два длинных действия одновременно</h3>
+    <div class="tl" aria-label="Таймлайн: две синие полосы одновременно">
+      <div class="long" style="left:8%;width:78%;bottom:68px">He was reading… (читал)</div>
+      <div class="long b2" style="left:8%;width:78%">his sister was watching TV (смотрела ТВ)</div>
+      <div class="axis"></div>
+    </div>
+    <p class="ex big">He <b class="bc">was reading</b> <b>while</b> his sister <b class="bc">was watching</b> TV.</p>
+    <p>Он читал, <b>пока</b> его сестра смотрела телевизор.</p>
+
+    <div class="tip"><b>when</b> + короткое действие (Past Simple): <i>…when the phone <b>rang</b>.</i><br><b>while</b> + длинное действие (Past Continuous): <i>…while I <b>was cooking</b>.</i></div>
+  </section>
+  <section class="card task" id="k-pair"></section>
+  <section class="card task" id="k-ww"></section>
+  <section class="card task" id="k-story"></section>
+
+  <!-- TEST -->
+  <div class="topic" id="test" style="--c:var(--simp)"><span class="no" style="color:#fff">★</span><h2>Мини-тест<small>Ответы проверяются в конце</small></h2></div>
+  <section class="card task mock" id="k-mock"></section>
+</div>
+
+<div class="bar"><div class="bar-in"><span>⏵</span><div class="scrub" style="flex:1"><b id="bfill"></b><span id="bknob"></span></div><span id="btime"></span></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1100)}
+const YES=["Correct!","Молодец!","Great!","Так держать!","Yes!"];const yes=()=>{if(Math.random()<.35)toast(YES[Math.random()*YES.length|0])};
+const NO=["Почти! Попробуй ещё","Ничего, ещё раз!","Посмотри на правило 👆"];const no=()=>{if(Math.random()<.5)toast(NO[Math.random()*NO.length|0])};
+const score={},max={},tried={};
+function thead(k,c,tag,t,s){return `<div class="thead"><span class="tag" style="--c:${c}">${tag}</span><h3>${t}<small>${s}</small></h3><span class="pts" id="pts-${k}"></span></div>`}
+function setPts(k){const e=document.getElementById("pts-"+k); if(e) e.textContent=`${score[k]} / ${max[k]}`; paint()}
+const ru=(id,txt)=>txt?` <button type="button" class="rubtn" data-ru="${id}" aria-expanded="false" title="Показать перевод">RU</button><div class="rutxt" id="ru-${id}" hidden>${esc(txt)}</div>`:"";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ru]"); if(!b) return; const t=document.getElementById("ru-"+b.dataset.ru); t.hidden=!t.hidden; b.setAttribute("aria-expanded",String(!t.hidden));});
+
+/* generic instant choice */
+const CH={};
+function choice(k,c,tag,title,sub,items,inline,how){
+  CH[k]=items; max[k]=items.length; score[k]=0;
+  document.getElementById("k-"+k).innerHTML=thead(k,c,tag,title,sub)+`<div class="tbody">${how?`<p class="hint">${how}</p>`:""}<ol class="items">`+
+   items.map((it,i)=>{const b=shuffle(it[1].map((o,j)=>[o,j])).map(([o,j])=>`<button type="button" class="opt" data-ch="${k}" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join("");
+    const em=it[5]?`<span class="emo">${it[5]}</span>`:"";
+    const fb=it[4]?`<div class="fb" id="fb-${k}-${i}" hidden></div>`:"";
+    return inline?`<li><span class="num">${i+1}</span><div class="q">${em}${esc(it[0]).replace("___",`<span class="inl">${b}</span>`)}${ru(k+i,it[3])}</div>${fb}</li>`
+      :`<li><span class="num">${i+1}</span><div class="q">${em}${esc(it[0])}${ru(k+i,it[3])}</div><div class="opts">${b}</div>${fb}</li>`;}).join("")+`</ol></div>`;
+  setPts(k);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-ch]"); if(!b||b.disabled) return;
+  const k=b.dataset.ch,i=+b.dataset.i,it=CH[k][i],key=k+i;
+  if(+b.dataset.j===it[2]){ if(!tried[key]) score[k]++; b.classList.add("right"); document.querySelectorAll(`[data-ch="${k}"][data-i="${i}"]`).forEach(x=>x.disabled=true);
+    if(it[4]){const f=document.getElementById(`fb-${k}-${i}`); f.textContent="✓ "+it[4]; f.hidden=false;} setPts(k); yes();
+  } else { tried[key]=1; b.classList.add("wrong"); b.disabled=true; no(); }
+});
+
+/* A. was / were */
+choice("w","var(--cont-s)","A","was или were?","I, he, she, it → was · you, we, they → were",[
+ ["I ___ sleeping.",["was","were"],0,"Я спал."],
+ ["They ___ playing football.",["were","was"],0,"Они играли в футбол."],
+ ["My mum ___ cooking dinner.",["was","were"],0,"Моя мама готовила ужин."],
+ ["We ___ watching a film.",["were","was"],0,"Мы смотрели фильм."],
+ ["The dog ___ running in the park.",["was","were"],0,"Собака бегала в парке."],
+ ["You ___ talking on the phone.",["were","was"],0,"Ты разговаривал по телефону."],
+ ["Tom and Ann ___ dancing.",["were","was"],0,"Том и Энн танцевали."],
+ ["It ___ raining all day.",["was","were"],0,"Весь день шёл дождь."]
+],true);
+
+/* B. -ing spelling */
+choice("ing","var(--sun-s)","B","Как правильно добавить -ing?","Выбери правильное написание",[
+ ["play →",["playing","plaing"],0,"играть"],
+ ["write →",["writing","writeing"],0,"писать (e убираем)"],
+ ["swim →",["swimming","swiming"],0,"плавать (m удваиваем)"],
+ ["run →",["running","runing"],0,"бегать (n удваиваем)"],
+ ["dance →",["dancing","danceing"],0,"танцевать (e убираем)"],
+ ["sit →",["sitting","siting"],0,"сидеть (t удваиваем)"],
+ ["read →",["reading","readding"],0,"читать"],
+ ["make →",["making","makeing"],0,"делать (e убираем)"]
+],false);
+
+/* C. house scene */
+const HOUSE=[
+ ["👩‍🍳","Mum","Mum ___ dinner.",["was cooking","were cooking","cooked"],0,"Мама готовила ужин."],
+ ["👨‍💻","Dad","Dad ___ on his computer.",["was working","were working","is working"],0,"Папа работал за компьютером."],
+ ["👧","Kate","Kate ___ a book.",["was reading","were reading","read"],0,"Кейт читала книгу."],
+ ["👦👦","Tom and Ben","Tom and Ben ___ video games.",["were playing","was playing","are playing"],0,"Том и Бен играли в видеоигры."],
+ ["👵","Granny","Granny ___ on the sofa.",["was sleeping","were sleeping","sleeps"],0,"Бабушка спала на диване."],
+ ["🐱🐶","The cat and the dog","The cat and the dog ___ in the garden.",["were running","was running","runs"],0,"Кот и собака бегали в саду."]
+];
+max.house=HOUSE.length; score.house=0;
+document.getElementById("k-house").innerHTML=thead("house","var(--mint-s)","C","Пауза! Что делала семья?","Вчера в 7 вечера кто-то нажал ⏸. Что каждый делал в эту секунду?")+
+ `<div class="tbody"><div class="house"><span class="clock">⏸ Yesterday, 7:00 pm</span>${HOUSE.map((h,i)=>`<div class="room" id="room-${i}"><span class="e">${h[0]}</span><b>${h[1]}</b></div>`).join("")}</div>
+ <ol class="items">${HOUSE.map((h,i)=>`<li><span class="num">${i+1}</span><div class="q">${esc(h[2]).replace("___",`<span class="inl">${shuffle(h[3].map((o,j)=>[o,j])).map(([o,j])=>`<button type="button" class="opt" data-hs="${i}" data-j="${j}">${o}</button>`).join("")}</span>`)}${ru("h"+i,h[5])}</div></li>`).join("")}</ol></div>`;
+setPts("house");
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-hs]"); if(!b||b.disabled) return; const i=+b.dataset.hs;
+  if(+b.dataset.j===HOUSE[i][4]){ if(!tried["h"+i]) score.house++; b.classList.add("right"); document.querySelectorAll(`[data-hs="${i}"]`).forEach(x=>x.disabled=true); document.getElementById("room-"+i).classList.add("done"); setPts("house"); yes(); }
+  else { tried["h"+i]=1; b.classList.add("wrong"); b.disabled=true; no(); }
+});
+
+/* D. long + short pairs */
+const PAIRS=[
+ ["🌧️","I {was walking|walked} home when it {started|was starting} to rain.","Я шёл домой, когда начался дождь."],
+ ["📞","Mum {was cooking|cooked} when the phone {rang|was ringing}.","Мама готовила, когда зазвонил телефон."],
+ ["💡","We {were watching|watched} TV when the lights {went|were going} out.","Мы смотрели ТВ, когда погас свет."],
+ ["🐕","I {was riding|rode} my bike when a dog {ran|was running} after me.","Я ехал на велосипеде, когда за мной побежала собака."],
+ ["🎂","They {were having|had} dinner when Granny {came|was coming} in.","Они ужинали, когда вошла бабушка."],
+ ["⚽","Tom {was playing|played} football when he {fell|was falling} over.","Том играл в футбол, когда упал."]
+];
+let pk=0; max.pair=0; score.pair=0;
+document.getElementById("k-pair").innerHTML=thead("pair","var(--cont-s)","D","Длинное и короткое","В каждом предложении два пропуска: что длилось и что случилось")+
+ `<div class="tbody"><p class="hint">Синяя полоса = <b>was/were + -ing</b> (длилось). Красная вспышка = <b>Past Simple</b> (случилось).</p><ol class="items">${PAIRS.map(([em,s,r],i)=>`<li><span class="num">${i+1}</span><div class="q"><span class="emo">${em}</span>${esc(s).replace(/\{(.+?)\|(.+?)\}/g,(m,a,b)=>{const k=pk++;max.pair++;return `<span class="inl">${shuffle([[a,1],[b,0]]).map(([o,ok])=>`<button type="button" class="opt" data-pr="${k}" data-ok="${ok}">${o}</button>`).join("")}</span>`})}${ru("p"+i,r)}</div></li>`).join("")}</ol></div>`;
+setPts("pair");
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-pr]"); if(!b||b.disabled) return; const k=b.dataset.pr;
+  if(b.dataset.ok==="1"){ if(!tried["pr"+k]) score.pair++; b.classList.add("right"); document.querySelectorAll(`[data-pr="${k}"]`).forEach(x=>x.disabled=true); setPts("pair"); yes(); }
+  else { tried["pr"+k]=1; b.classList.add("wrong"); b.disabled=true; no(); }
+});
+
+/* E. when / while */
+choice("ww","var(--sun-s)","E","when или while?","when + короткое (Past Simple) · while + длинное (was/were + -ing)",[
+ ["I was sleeping ___ the phone rang.",["when","while"],0,"Я спал, когда зазвонил телефон.","rang — короткое действие"],
+ ["Dad was reading ___ Mum was cooking.",["while","when"],0,"Папа читал, пока мама готовила.","was cooking — длинное действие"],
+ ["We were walking ___ it started to snow.",["when","while"],0,"Мы гуляли, когда пошёл снег.","started — короткое действие"],
+ ["___ I was doing my homework, my brother was playing.",["While","When"],0,"Пока я делал уроки, мой брат играл.","was doing — длинное действие"],
+ ["She was singing ___ her cat jumped on the piano.",["when","while"],0,"Она пела, когда её кот запрыгнул на пианино.","jumped — короткое действие"],
+ ["The children were laughing ___ the clown was dancing.",["while","when"],0,"Дети смеялись, пока клоун танцевал.","was dancing — длинное действие"]
+],true);
+
+/* F. story */
+const STORY=[
+ "Last Saturday at 3 o'clock, my family {was|were} at the park. Dad {was playing|played} football with my brother. Mum {was reading|read} a book under a tree.",
+ "I {was eating|ate} an ice cream when a big dog {ran|was running} to me. It {took|was taking} my ice cream and {ran|was running} away!",
+ "Everybody {was laughing|laughed} while I {was crying|cried}. Then Dad {bought|was buying} me a new ice cream. 🍦"
+];
+const STORY_RU="В прошлую субботу в 3 часа моя семья была в парке. Папа играл в футбол с моим братом. Мама читала книгу под деревом. Я ел мороженое, когда ко мне подбежала большая собака. Она взяла моё мороженое и убежала! Все смеялись, а я плакал. Потом папа купил мне новое мороженое.";
+let sk=0; max.story=0; score.story=0;
+document.getElementById("k-story").innerHTML=thead("story","var(--mint-s)","F","История: собака и мороженое","Выбери правильную форму в каждом пропуске")+
+ `<div class="tbody"><div class="story">${STORY.map(p=>`<p>${esc(p).replace(/\{(.+?)\|(.+?)\}/g,(m,a,b)=>{const k=sk++;max.story++;return `<span class="inl">${shuffle([[a,1],[b,0]]).map(([o,ok])=>`<button type="button" class="opt" data-st="${k}" data-ok="${ok}">${o}</button>`).join("")}</span>`})}</p>`).join("")}
+ <div>${ru("story",STORY_RU)}</div></div></div>`;
+setPts("story");
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-st]"); if(!b||b.disabled) return; const k=b.dataset.st;
+  if(b.dataset.ok==="1"){ if(!tried["st"+k]) score.story++; b.classList.add("right"); document.querySelectorAll(`[data-st="${k}"]`).forEach(x=>x.disabled=true); setPts("story"); yes(); }
+  else { tried["st"+k]=1; b.classList.add("wrong"); b.disabled=true; no(); }
+});
+
+/* mock */
+const MOCK=[
+ ["At 8 o'clock yesterday I ___ TV.",["was watching","watched","were watching"],0],
+ ["They ___ football all day yesterday.",["were playing","was playing"],0],
+ ["She ___ to the cinema last Sunday.",["went","was going"],0],
+ ["I was reading ___ the lights went out.",["when","while"],0],
+ ["We were having dinner when Dad ___ home.",["came","was coming"],0],
+ ["___ you sleeping at 10 pm?",["Were","Was"],0],
+ ["He ___ sleeping. He was reading.",["wasn't","weren't"],0],
+ ["While Mum was cooking, I ___ my homework.",["was doing","did"],0],
+ ["The phone rang while I ___ a shower.",["was having","had"],0],
+ ["swim + ing =",["swimming","swiming"],0]
+];
+const order=shuffle(MOCK.map((_,i)=>i)), ans={}; max.mock=MOCK.length; score.mock=0; let mdone=false;
+document.getElementById("k-mock").innerHTML=thead("mock","#fff","TEST","10 вопросов","Выбери ответы, потом нажми «Проверить тест»")+
+ `<div class="tbody"><ol class="items">${order.map((mi,n)=>`<li><span class="num">${n+1}</span><div class="q">${esc(MOCK[mi][0])}</div><div class="opts">${shuffle(MOCK[mi][1].map((o,j)=>[o,j])).map(([o,j])=>`<button type="button" class="opt" data-mk="${mi}" data-j="${j}" aria-pressed="false">${esc(o)}</button>`).join("")}</div></li>`).join("")}</ol>
+ <div class="brow"><button type="button" class="btn main" id="mCheck">Проверить тест</button><button type="button" class="btn" id="mReset">Пройти заново</button><span id="mMsg"></span></div><div id="mRes"></div></div>`;
+setPts("mock");
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-mk]"); if(!b||mdone) return; const mi=b.dataset.mk; ans[mi]=+b.dataset.j;
+  document.querySelectorAll(`[data-mk="${mi}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  document.getElementById("mMsg").textContent=`Отвечено: ${Object.keys(ans).length} / ${MOCK.length}`;
+});
+document.getElementById("mCheck").addEventListener("click",function(){
+  const left=MOCK.length-Object.keys(ans).length;
+  if(left&&!this.dataset.sure){this.dataset.sure=1;document.getElementById("mMsg").textContent=`Без ответа: ${left}. Нажми ещё раз, чтобы проверить.`;return;}
+  mdone=true;this.disabled=true;let ok=0;
+  MOCK.forEach((it,mi)=>{const g=ans[mi]===it[2]; if(g) ok++; document.querySelectorAll(`[data-mk="${mi}"]`).forEach(x=>{x.disabled=true;const j=+x.dataset.j;if(j===it[2])x.classList.add("right");else if(j===ans[mi])x.classList.add("wrong");});});
+  score.mock=ok; setPts("mock");
+  const pct=ok*10, g=pct>=90?5:pct>=70?4:pct>=50?3:2, gc={5:"var(--ok)",4:"var(--cont)",3:"#d98a00",2:"var(--bad)"}[g];
+  const msg={5:"Отлично! Ты разобрался в новой теме 🎉",4:"Хорошо! Ещё чуть-чуть практики.",3:"Неплохо для первого раза! Повтори шаг 3 и пройди ещё раз.",2:"Тема новая, это нормально. Перечитай правило и попробуй снова."}[g];
+  document.getElementById("mRes").innerHTML=`<div class="grade" style="--gc:${gc}"><span class="g">${g}</span><div class="txt"><b>${ok} / ${MOCK.length}</b><span>${msg}</span></div></div>`;
+  document.getElementById("mMsg").textContent="";
+});
+document.getElementById("mReset").addEventListener("click",()=>{for(const k in ans)delete ans[k];mdone=false;score.mock=0;const c=document.getElementById("mCheck");c.disabled=false;delete c.dataset.sure;
+  document.getElementById("mRes").innerHTML="";document.getElementById("mMsg").textContent="";document.querySelectorAll("[data-mk]").forEach(x=>{x.disabled=false;x.classList.remove("right","wrong");x.setAttribute("aria-pressed","false")});setPts("mock");});
+
+/* progress: video scrubber */
+function paint(){
+  const ks=["w","ing","house","pair","ww","story"]; const s=ks.reduce((a,k)=>a+(score[k]||0),0), m=ks.reduce((a,k)=>a+(max[k]||0),0), p=m?s/m*100:0;
+  [["hfill","hknob","htime"],["bfill","bknob","btime"]].forEach(([f,kn,t])=>{const F=document.getElementById(f); if(!F) return; F.style.width=p+"%"; document.getElementById(kn).style.left=p+"%"; document.getElementById(t).textContent=`${s} / ${m}${score.mock?` · тест ${score.mock}/10`:""}`;});
+}
+paint();
+</script>
+
+</body>
+</html>
