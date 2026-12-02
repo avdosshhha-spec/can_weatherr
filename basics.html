@@ -1,0 +1,419 @@
+<title>He, She, It and A, An</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Caveat:wght@700&display=swap">
+<style>
+/* Layout: notebook-grid page, three big tabs (pronouns / a-an / reading rules), each a stack of task cards in workbook format.
+   Color is meaning: on the a/an tab, blue = a (consonant), orange = an (vowel); on reading rules, green = open syllable (как в алфавите), red = closed (коротко). */
+:root{
+  --grid:#e4ecf3; --paper:#fdfcf8; --ink:#2a2f3d; --muted:#6c7383; --line:#d3d8e2; --soft:#f5f6f8;
+  --navy:#2b3a8f; --navy-soft:#e3e7fb; --pen:#2f6fd6;
+  --a:#2f80d6; --a-soft:#dceafb; --an:#ee7a12; --an-soft:#ffe9d3;
+  --open:#23a35b; --open-soft:#dcf4e5; --closed:#d2453a; --closed-soft:#fde2df;
+  --ok:#27a55c; --ok-soft:#dcf4e5; --bad:#e2483d; --bad-soft:#fde2df;
+  --sun:#ffc83d; --sun-soft:#fff3cc; --plum:#8a5ad2; --plum-soft:#ede4fb;
+  --display:"Fredoka","Trebuchet MS",sans-serif; --body:"Andika","Verdana",sans-serif; --hand:"Caveat","Comic Sans MS",cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.kicker{font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(30px,6.5vw,48px)/1 var(--display);margin:4px 0 0;color:var(--navy)}
+h1 .x{color:var(--an)}
+.stars{font:600 18px var(--display);background:#fff;border:3px solid var(--sun);border-radius:999px;padding:6px 16px;white-space:nowrap}
+.stars b{color:#b07d00}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{font:600 clamp(15px,3.4vw,19px) var(--display);border:3px solid var(--ink);border-radius:14px;padding:10px 8px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.tab small{display:block;font:400 12px var(--body);color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--navy);color:#fff}
+.tab[aria-selected="true"] small{color:#d7dcf7}
+.tab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+
+.tp{display:flex;flex-direction:column;gap:16px}
+.part{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.phead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pnum{font:700 18px var(--display);width:36px;height:36px;border-radius:50%;background:#f3c9b3;color:var(--ink);display:grid;place-items:center;flex:none;border:2px solid #d99a7a}
+.pnum.r{border-radius:10px;background:var(--navy);color:#fff;border:0}
+.part h2{font:600 20px var(--display);margin:0;flex:1 1 240px;text-wrap:balance}
+.task{margin:0;font-size:15px;color:var(--muted)} .task b{color:var(--ink)}
+.tip{background:var(--sun-soft);border-radius:12px;padding:9px 13px;font-size:15px;margin:0}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.shk{animation:shake .35s}
+
+/* pronoun table */
+.ptable{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pr{border-radius:12px;background:var(--navy-soft);padding:8px 4px;text-align:center}
+.pr .e{font-size:28px;display:block;line-height:1.2}
+.pr b{font:700 20px var(--display);color:var(--navy);display:block}
+.pr small{font-size:13px;color:var(--muted)}
+
+/* circle choice (workbook style) */
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:14px;overflow:hidden;border:2px solid var(--line)}
+.cell{min-width:0;padding:10px 6px;text-align:center;border-right:2px dashed var(--line);border-bottom:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff}
+.cell .e{font-size:44px;line-height:1.1;min-height:50px}
+.cell .note{font-size:12px;color:var(--muted);min-height:16px}
+.circ{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;font:600 18px var(--display)}
+.cgrid.c3{grid-template-columns:repeat(3,1fr)}
+.circ .n{color:var(--muted);font-size:14px;margin-right:4px}
+.cbtn{font:600 18px var(--display);border:0;background:none;color:var(--ink);cursor:pointer;padding:2px 7px;border-radius:999px;border:2.5px solid transparent}
+.cbtn:hover{background:var(--soft)}
+.cbtn.good{border-color:var(--pen);color:var(--pen);animation:pop .3s}
+.cbtn.bad{color:var(--bad);animation:shake .35s}
+.cell.ok .cbtn:not(.good){opacity:.35;pointer-events:none}
+.cell.ex .cbtn.good{animation:none}
+.slash{color:var(--muted)}
+
+/* palette fill */
+.palette{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:#fff;padding:6px 0;border-bottom:2px solid var(--line)}
+.palette .lab{font-size:14px;color:var(--muted);width:100%}
+.pchip{font:700 18px var(--display);border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;padding:4px 12px;cursor:pointer;min-width:52px}
+.pchip[aria-pressed="true"]{background:var(--navy);color:#fff}
+.slotline{display:flex;align-items:center;gap:4px;font:600 15px var(--display);color:var(--muted)}
+.slot{min-width:72px;height:34px;border:0;border-bottom:3px dotted var(--ink);background:transparent;font:700 26px var(--hand);color:var(--pen);cursor:pointer;padding:0 6px}
+.slot.bad{background:var(--bad-soft);animation:shake .35s}
+.slot.ok{cursor:default;border-bottom-color:var(--ok)}
+.listgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;counter-reset:l}
+.lrow{display:flex;align-items:center;gap:8px;font-size:18px;counter-increment:l;padding:2px 0}
+.lrow::before{content:counter(l);font:600 14px var(--display);color:var(--muted);width:20px;text-align:right}
+.lrow .w{flex:1}
+.lrow.ex .slot{cursor:default}
+
+/* a / an */
+.rulebox{border:3px solid #e7d9a8;border-radius:16px;background:#fffbea;padding:12px 14px;display:grid;gap:10px}
+.examples{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.exm{background:#fff;border-radius:12px;padding:8px;text-align:center;border:2px solid var(--line)}
+.exm .e{font-size:40px;display:block;line-height:1.1}
+.exm b{font:600 17px var(--display)}
+.ca{color:var(--a)} .can{color:var(--an)}
+.letters{display:flex;flex-wrap:wrap;gap:3px}
+.letters span{font:600 15px var(--display);width:26px;height:28px;border-radius:6px;display:grid;place-items:center;background:var(--a-soft);color:var(--a)}
+.letters span.v{background:var(--an);color:#fff}
+.formula{display:grid;gap:4px;font-size:16px}
+
+.jungle{position:relative;width:100%;aspect-ratio:4/3.2;border-radius:16px;overflow:hidden;border:4px solid #7bbf6a;
+  background:radial-gradient(circle at 70% 48%,#f4a259 0 9%,transparent 9.5%),linear-gradient(#9a7bd1 0%,#e8a37a 45%,#f2c27c 60%,#b7c98a 62%,#8fb36f 100%)}
+.animal{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.animal .e{font-size:clamp(28px,6vw,46px);line-height:1}
+.tag{display:flex;align-items:center;gap:3px;background:#fff;border-radius:999px;padding:2px 8px 2px 4px;box-shadow:0 2px 0 rgba(0,0,0,.15);font:500 14px var(--display);white-space:nowrap}
+.tag .n{font-size:12px;color:var(--muted)}
+.tag button{font:700 13px var(--display);border:2px solid var(--line);background:#fff;border-radius:999px;padding:0 6px;cursor:pointer;color:var(--ink)}
+.tag button.ba{border-color:var(--a)} .tag button.ban{border-color:var(--an)}
+.tag button.bad{background:var(--bad-soft);animation:shake .35s}
+.tag .got{font:700 18px var(--hand);color:var(--pen)}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.colbox{border:3px solid;border-radius:14px;min-height:130px;cursor:pointer;overflow:hidden}
+.colbox h4{margin:0;padding:6px;text-align:center;font:700 22px var(--display);color:#fff}
+.colbox .in{display:flex;flex-direction:column;gap:2px;padding:8px 12px;font:700 22px var(--hand);color:var(--pen)}
+.colbox .in span{border-bottom:1px dotted var(--line)}
+.colbox.ca2{border-color:var(--a)} .colbox.ca2 h4{background:var(--a)}
+.colbox.can2{border-color:var(--an)} .colbox.can2 h4{background:var(--an)}
+.colbox.op{border-color:var(--open)} .colbox.op h4{background:var(--open)}
+.colbox.cl{border-color:var(--closed)} .colbox.cl h4{background:var(--closed)}
+.colbox.over,.colbox:hover{box-shadow:0 0 0 4px var(--sun-soft)}
+.desk{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-radius:14px;background:linear-gradient(#e9c79b,#cf9f63);border-bottom:10px solid #a87439;justify-content:center}
+.item{font:600 16px var(--display);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px 4px 6px;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--ink)}
+.item .e{font-size:22px}
+.item.sel{background:var(--sun);border-color:var(--sun)}
+.item:disabled{opacity:.2;cursor:default}
+.item.bad{background:var(--bad-soft);border-color:var(--bad);animation:shake .35s}
+
+/* reading rules */
+.vtable{border-collapse:collapse;width:100%;font-size:17px}
+.vtable th,.vtable td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.vtable th{font:600 14px var(--display);color:var(--muted)}
+.vtable .L{font:700 28px var(--display);color:var(--navy)}
+.vtable .o{background:var(--open-soft)} .vtable .c{background:var(--closed-soft)}
+.ipa{font-family:var(--body);color:var(--muted);font-size:15px}
+.vtable b.v{color:var(--plum)}
+.tablewrap{overflow-x:auto}
+.syl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sy{border-radius:14px;padding:10px 12px;font-size:15px}
+.sy b.t{display:block;font:700 18px var(--display)}
+.sy.o{background:var(--open-soft)} .sy.o b.t{color:var(--open)}
+.sy.c{background:var(--closed-soft)} .sy.c b.t{color:var(--closed)}
+.magic{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.mw{border:3px solid var(--closed);border-radius:16px;padding:10px;text-align:center;background:var(--closed-soft);transition:background .3s,border-color .3s}
+.mw.on{border-color:var(--open);background:var(--open-soft)}
+.mw .word{font:700 34px var(--display);letter-spacing:2px;display:flex;justify-content:center;align-items:baseline}
+.mw .word .v{color:var(--closed)} .mw.on .word .v{color:var(--open)}
+.mw .word .me{color:var(--plum);animation:pop .3s}
+.mw .em{font-size:30px;display:block;min-height:36px}
+.mw .ipa{display:block}
+.mw .ru{font-size:14px}
+.mw button{display:block;margin:6px auto 0;font:600 15px var(--display);border:0;border-radius:10px;padding:6px 12px;cursor:pointer;background:var(--plum);color:#fff}
+.odd{display:grid;gap:8px;counter-reset:o}
+.orow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--soft);counter-increment:o}
+.orow::before{content:counter(o);font:600 14px var(--display);color:#fff;background:var(--ink);border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+.orow.ok{background:var(--ok-soft)}
+.orow .why{width:100%;font-size:14px;color:var(--muted);padding-left:34px}
+.obtn{font:600 18px var(--display);border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.obtn.good{border-color:var(--ok);background:var(--ok);color:#fff}
+.obtn.bad{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
+.orow.ok .obtn:not(.good){pointer-events:none}
+
+.final{text-align:center;font:600 20px var(--display);color:var(--ok)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (max-width:640px){
+  .ptable{grid-template-columns:repeat(4,1fr)}
+  .cgrid,.cgrid.c3{grid-template-columns:repeat(2,1fr)}
+  .circ{font-size:16px}.cbtn{font-size:17px;padding:2px 6px}
+  .jungle{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px 6px;padding:12px 6px}
+  .animal{position:static;transform:none}
+  .tag{font-size:14px;padding:2px 8px 2px 4px}.tag button{font-size:13px;padding:1px 7px}
+  .examples{grid-template-columns:repeat(2,1fr)}
+  .listgrid,.syl{grid-template-columns:1fr}
+  .tag{font-size:12px;padding:1px 6px 1px 3px}.tag button{font-size:11px;padding:0 4px}
+  .part{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Повторение · Grammar &amp; Reading</div>
+      <h1>He, She, It &amp; <span class="x">A, An</span></h1>
+    </div>
+    <div class="stars">⭐ <b id="stars">0</b> / <span id="total">0</span></div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-pr" aria-controls="pr">1. Местоимения<small>I, you, he, she…</small></button>
+    <button class="tab" role="tab" id="tab-ar" aria-controls="ar">2. a / an<small>артикли</small></button>
+    <button class="tab" role="tab" id="tab-rd" aria-controls="rd">3. Правила чтения<small>открытый / закрытый слог</small></button>
+  </div>
+
+  <!-- ===== PRONOUNS ===== -->
+  <div class="tp" id="pr" role="tabpanel">
+    <section class="part">
+      <div class="phead"><span class="pnum r">!</span><h2>Personal Pronouns — личные местоимения</h2></div>
+      <div class="ptable" id="ptable"></div>
+      <p class="tip">💡 <b>it</b> — это один предмет или одно животное (a cat → it, a book → it). <b>they</b> — их много: и люди, и вещи, и животные. <b>you</b> — и «ты», и «вы».</p>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">1</span><h2>Read and circle.</h2></div>
+      <p class="task">Нажми на правильное слово — оно обведётся.</p>
+      <div class="cgrid" id="pr1"></div>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">2</span><h2>Write I, you, he, she, it, we or they.</h2></div>
+      <div class="palette" id="pal2"><span class="lab">Выбери слово, потом нажми на пропуск под картинкой:</span></div>
+      <div class="cgrid" id="pr2"></div>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">3</span><h2>Write he, she, it, we, you or they.</h2></div>
+      <div class="palette" id="pal3"><span class="lab">Выбери слово, потом нажми на пропуск:</span></div>
+      <div class="listgrid" id="pr3"></div>
+    </section>
+  </div>
+
+  <!-- ===== A / AN ===== -->
+  <div class="tp" id="ar" role="tabpanel" hidden>
+    <section class="part">
+      <div class="phead"><span class="pnum r">!</span><h2>A — An: правило</h2></div>
+      <div class="rulebox">
+        <div class="examples">
+          <div class="exm"><span class="e">🐱</span><b><span class="ca">a</span> cat</b></div>
+          <div class="exm"><span class="e">🐶</span><b><span class="ca">a</span> dog</b></div>
+          <div class="exm"><span class="e">🐘</span><b><span class="can">an</span> elephant</b></div>
+          <div class="exm"><span class="e">🐙</span><b><span class="can">an</span> octopus</b></div>
+        </div>
+        <div class="formula">
+          <div><b class="ca">a</b> + слово начинается с <b>согласной</b>: a <b>c</b>at, a <b>d</b>og, a <b>b</b>anana</div>
+          <div><b class="can">an</b> + слово начинается с <b>гласной</b> (a, e, i, o, u): an <b>a</b>pple, an <b>e</b>gg, an <b>o</b>range</div>
+        </div>
+        <div class="letters" id="abc"></div>
+      </div>
+      <p class="tip">💡 <b>a / an</b> = «один», «какой-то». Ставим только перед <b>одним</b> предметом: a cat, но cats (без a). Смотри на <b>первую букву</b> следующего слова!</p>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">1</span><h2>Circle.</h2></div>
+      <p class="task">Обведи <b class="ca">a</b> или <b class="can">an</b>. Первая уже сделана.</p>
+      <div class="cgrid c3" id="ar1"></div>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">2</span><h2>Write a or an.</h2></div>
+      <p class="task">Нажми <b class="ca">a</b> или <b class="can">an</b> на табличке у каждого животного.</p>
+      <div class="jungle" id="jungle"></div>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">3</span><h2>Write the words in the correct column.</h2></div>
+      <p class="task">Нажми на вещь на парте, потом на колонку.</p>
+      <div class="desk" id="desk"></div>
+      <div class="cols">
+        <div class="colbox ca2" data-k="a"><h4>a</h4><div class="in"></div></div>
+        <div class="colbox can2" data-k="an"><h4>an</h4><div class="in"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== READING ===== -->
+  <div class="tp" id="rd" role="tabpanel" hidden>
+    <section class="part">
+      <div class="phead"><span class="pnum r">!</span><h2>Гласные: открытый и закрытый слог</h2></div>
+      <div class="syl">
+        <div class="sy o"><b class="t">Открытый слог</b>Гласная читается <b>как в алфавите</b> (как её «имя»). Слог заканчивается на гласную или в конце стоит немая <b>e</b>: n<b>a</b>me, h<b>e</b>, f<b>i</b>ve, h<b>o</b>me, t<b>u</b>be.</div>
+        <div class="sy c"><b class="t">Закрытый слог</b>После гласной идёт согласная — гласная читается <b>коротко</b>: c<b>a</b>t, p<b>e</b>n, s<b>i</b>t, d<b>o</b>g, c<b>u</b>p.</div>
+      </div>
+      <div class="tablewrap">
+        <table class="vtable">
+          <tr><th>Буква</th><th class="o">Открытый слог</th><th class="c">Закрытый слог</th></tr>
+          <tr><td class="L">A a</td><td class="o">n<b class="v">a</b>me, c<b class="v">a</b>ke <span class="ipa">[eɪ] «эй»</span></td><td class="c">c<b class="v">a</b>t, b<b class="v">a</b>g <span class="ipa">[æ] «э»</span></td></tr>
+          <tr><td class="L">E e</td><td class="o">h<b class="v">e</b>, P<b class="v">e</b>te <span class="ipa">[iː] «и»</span></td><td class="c">p<b class="v">e</b>n, b<b class="v">e</b>d <span class="ipa">[e] «э»</span></td></tr>
+          <tr><td class="L">I i</td><td class="o">f<b class="v">i</b>ve, b<b class="v">i</b>ke <span class="ipa">[aɪ] «ай»</span></td><td class="c">s<b class="v">i</b>t, p<b class="v">i</b>g <span class="ipa">[ɪ] «и»</span></td></tr>
+          <tr><td class="L">O o</td><td class="o">h<b class="v">o</b>me, n<b class="v">o</b>se <span class="ipa">[əʊ] «оу»</span></td><td class="c">d<b class="v">o</b>g, b<b class="v">o</b>x <span class="ipa">[ɒ] «о»</span></td></tr>
+          <tr><td class="L">U u</td><td class="o">t<b class="v">u</b>be, c<b class="v">u</b>te <span class="ipa">[juː] «ю»</span></td><td class="c">c<b class="v">u</b>p, b<b class="v">u</b>s <span class="ipa">[ʌ] «а»</span></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">1</span><h2>Волшебная «e» ✨</h2></div>
+      <p class="task">Нажми <b>+ e</b>: немая <b>e</b> в конце открывает слог, и гласная начинает читаться как в алфавите. Прочитай оба слова вслух!</p>
+      <div class="magic" id="magic"></div>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">2</span><h2>Разложи слова по колонкам</h2></div>
+      <p class="task">Как читается выделенная гласная? Нажми на слово, потом на колонку.</p>
+      <div class="desk" id="sylpool" style="background:var(--soft);border-bottom:0"></div>
+      <div class="cols">
+        <div class="colbox op" data-k="o"><h4>как в алфавите</h4><div class="in"></div></div>
+        <div class="colbox cl" data-k="c"><h4>коротко</h4><div class="in"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <div class="phead"><span class="pnum">3</span><h2>Найди лишнее слово</h2></div>
+      <p class="task">В трёх словах гласная читается одинаково, а в одном — по-другому. Найди его!</p>
+      <div class="odd" id="odd"></div>
+      <div class="final" id="final"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+let stars=0,total=0;
+const $=id=>document.getElementById(id);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const shake=b=>{b.classList.remove("bad","shk");void b.offsetWidth;b.classList.add("bad")};
+function addTotal(n=1){total+=n;$("total").textContent=total}
+function star(){stars++;$("stars").textContent=stars;if(stars===total)$("final").textContent=`🏆 Excellent! Ты собрала все ${stars} звёзд!`}
+
+/* tabs */
+const TABS={pr:$("tab-pr"),ar:$("tab-ar"),rd:$("tab-rd")};
+function show(k){for(const x in TABS){TABS[x].setAttribute("aria-selected",x===k);$(x).hidden=x!==k}try{history.replaceState(null,"","#"+k)}catch(e){}}
+for(const k in TABS)TABS[k].onclick=()=>show(k);
+show(["#ar","#rd"].includes(location.hash)?location.hash.slice(1):"pr");
+
+/* ===== PRONOUNS ===== */
+[["🙋","I","я"],["👉","you","ты, вы"],["👦","he","он"],["👧","she","она"],["🐱","it","оно (вещь, животное)"],["👨‍👩‍👧","we","мы"],["👫","they","они"]]
+.forEach(([e,w,r])=>$("ptable").appendChild(el("div","pr",`<span class="e">${e}</span><b>${w}</b><small>${r}</small>`)));
+
+/* circle cell */
+function circleCell(cont,{e,note,opts,ans,ex,n}){
+  const c=el("div","cell"+(ex?" ex ok":""),`<span class="e">${e}</span><span class="note">${note||""}</span>`);
+  const row=el("div","circ",`<span class="n">${n}</span>`);
+  if(!ex)addTotal();
+  opts.forEach((o,i)=>{if(i)row.appendChild(el("span","slash","/"));
+    const b=el("button","cbtn"+(ex&&o===ans?" good":""),o);
+    b.onclick=()=>{if(c.classList.contains("ok"))return;if(o===ans){b.classList.add("good");c.classList.add("ok");star()}else{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad")}};
+    row.appendChild(b)});
+  c.appendChild(row);cont.appendChild(c);
+}
+[["👦","","he","she","he",1],["🌸","","it","they","it"],["👩‍🏫","","he","she","she"],["🐑🐑","","it","they","they"],
+ ["🙋‍♀️","говорит о себе","I","you","I"],["👩‍⚕️","","he","she","she"],["🐭","","it","he","it"],["🍎🍎🍎","","we","they","they"]]
+.forEach(([e,note,a,b,ans,ex],i)=>circleCell($("pr1"),{e,note,opts:[a,b],ans,ex,n:i+1}));
+
+/* palette fill */
+function palette(pal,words){let cur=null;const btns={};
+  words.forEach(w=>{const b=el("button","pchip",w);b.setAttribute("aria-pressed","false");b.onclick=()=>{cur=cur===w?null:w;for(const k in btns)btns[k].setAttribute("aria-pressed",k===cur)};btns[w]=b;pal.appendChild(b)});
+  return ()=>cur;}
+function slot(get,ans,ex){const s=el("button","slot"+(ex?" ok":""),ex?ans:"");if(!ex)addTotal();
+  s.onclick=()=>{if(s.classList.contains("ok"))return;const v=get();if(!v){s.classList.remove("bad");void s.offsetWidth;s.classList.add("bad");return}
+    if(v===ans){s.textContent=v;s.classList.add("ok");star()}else{s.classList.remove("bad");void s.offsetWidth;s.classList.add("bad")}};return s}
+const get2=palette($("pal2"),["I","you","he","she","it","we","they"]);
+[["🙋‍♂️","говорит о себе","I",1],["👩","","she"],["🤠","шляпа","it"],["👨‍💼","","he"],["🚌🚌🚌","","they"],["👨‍👩‍👦","я и моя семья","we"],
+ ["🧒⚽","мальчик","he"],["🦓","","it"],["🐟🐟","","they"],["👧","","she"],["👉👫","показывает на них","they"],["👶","девочка","she"]]
+.forEach(([e,note,ans,ex],i)=>{const c=el("div","cell",`<span class="e">${e}</span><span class="note">${note}</span>`);
+  const l=el("div","slotline",`<span>${i+1}</span>`);l.appendChild(slot(get2,ans,ex));c.appendChild(l);$("pr2").appendChild(c)});
+const get3=palette($("pal3"),["he","she","it","we","you","they"]);
+[["Sophie","she",1],["George","he"],["Ann and Rose","they"],["Mum","she"],["Mark and I","we"],["Lily and Tom","they"],["dogs","they"],["you and Tom","you"],
+ ["a cat","it"],["pencils","they"],["Grandpa","he"],["my sister and I","we"],["a book","it"],["Dad","he"],["a desk","it"]]
+.forEach(([w,ans,ex])=>{const r=el("div","lrow"+(ex?" ex":""),`<span class="w">${w}</span>`);r.appendChild(slot(get3,ans,ex));$("pr3").appendChild(r)});
+
+/* ===== A / AN ===== */
+"abcdefghijklmnopqrstuvwxyz".split("").forEach(ch=>$("abc").appendChild(el("span","aeiou".includes(ch)?"v":"",ch)));
+[["🍪","biscuit",1],["🍰","cake"],["🍎","apple"],["🍌","banana"],["🧅","onion"],["🥕","carrot"],["🥚","egg"],["🍦","ice cream"],["🍊","orange"],["🍐","pear"],["🥑","avocado"],["🍔","burger"]]
+.forEach(([e,w,ex],i)=>{const ans="aeiou".includes(w[0])?"an":"a";
+  const c=el("div","cell"+(ex?" ex ok":""),`<span class="e">${e}</span>`);if(!ex)addTotal();
+  const row=el("div","circ",`<span class="n">${i+1}</span>`);
+  ["a","an"].forEach((o,j)=>{if(j)row.appendChild(el("span","slash","/"));const b=el("button","cbtn"+(ex&&o===ans?" good":""),o);b.style.color=o==="a"?"var(--a)":"var(--an)";
+    b.onclick=()=>{if(c.classList.contains("ok"))return;if(o===ans){b.classList.add("good");c.classList.add("ok");star()}else{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad")}};row.appendChild(b)});
+  row.appendChild(el("span","",`&nbsp;${w}`));c.appendChild(row);$("ar1").appendChild(c)});
+
+const JUNGLE=[["🐍","snake",14,14,1],["🦅","eagle",80,12],["🦉","owl",50,22],["🐒","monkey",22,40],["🐘","elephant",42,52],["🦒","giraffe",86,44],
+ ["🦓","zebra",14,68],["🦁","lion",68,64],["🐯","tiger",40,80],["🦎","iguana",14,90],["🐊","alligator",76,86],["🐜","ant",58,34]];
+JUNGLE.forEach(([e,w,x,y,ex],i)=>{const ans="aeiou".includes(w[0])?"an":"a";
+  const a=el("div","animal",`<span class="e">${e}</span>`);a.style.left=x+"%";a.style.top=y+"%";
+  const t=el("div","tag",`<span class="n">${i+1}</span>`);
+  if(ex){t.appendChild(el("span","got",ans));t.append(" "+w);a.appendChild(t);$("jungle").appendChild(a);return}
+  addTotal();
+  ["a","an"].forEach(o=>{const b=el("button",o==="a"?"ba":"ban",o);b.onclick=()=>{if(o===ans){t.querySelectorAll("button").forEach(x=>x.remove());t.insertBefore(el("span","got",ans),t.lastChild);star()}else shake(b)};t.appendChild(b)});
+  t.append(" "+w);a.appendChild(t);$("jungle").appendChild(a)});
+
+function sorter(pool,cols,items,keyOf,label){
+  let sel=null;
+  items.forEach(it=>{const b=el("button","item",label(it));b.dataset.k=keyOf(it);addTotal();
+    b.onclick=()=>{if(sel)sel.classList.remove("sel");sel=sel===b?null:b;if(sel)b.classList.add("sel")};pool.appendChild(b)});
+  cols.forEach(c=>c.addEventListener("click",()=>{if(!sel)return;
+    if(sel.dataset.k===c.dataset.k){c.querySelector(".in").appendChild(el("span","",sel.dataset.out));sel.disabled=true;sel.classList.remove("sel");sel=null;star()}
+    else{const s=sel;s.classList.remove("sel");shake(s);sel=null}}));
+}
+const DESK=[["👜","bag"],["📕","book"],["🗺️","atlas"],["📏","ruler"],["📓","notebook"],["🖊️","pen"],["🧽","eraser"],["☂️","umbrella"],["🍏","apple"],["✏️","pencil"],["🧮","abacus"],["🎨","album"]];
+sorter($("desk"),[...document.querySelectorAll("#ar .colbox")],shuffle(DESK),([e,w])=>"aeiou".includes(w[0])?"an":"a",([e,w])=>`<span class="e">${e}</span>${w}`);
+document.querySelectorAll("#desk .item").forEach(b=>b.dataset.out=b.textContent.replace(/^\S+\s?/,"").trim()||b.textContent);
+document.querySelectorAll("#desk .item").forEach(b=>{b.dataset.out=b.lastChild.textContent});
+
+/* ===== READING ===== */
+const MAGIC=[["cap","🧢","кепка","[kæp]","cape","🦸","плащ","[keɪp]"],["pin","📌","булавка","[pɪn]","pine","🌲","сосна","[paɪn]"],
+ ["hop","🐇","прыгать","[hɒp]","hope","🙏","надеяться","[həʊp]"],["cub","🐻","медвежонок","[kʌb]","cube","🧊","кубик","[kjuːb]"],
+ ["kit","🧰","набор","[kɪt]","kite","🪁","воздушный змей","[kaɪt]"],["not","🚫","не","[nɒt]","note","📝","записка","[nəʊt]"]];
+MAGIC.forEach(([w1,e1,r1,i1,w2,e2,r2,i2])=>{
+  const vi=[...w1].findIndex(ch=>"aeiou".includes(ch));
+  const box=el("div","mw");let on=false;
+  const draw=()=>{const w=w1;box.classList.toggle("on",on);
+    box.innerHTML=`<span class="em">${on?e2:e1}</span><div class="word">${[...w].map((ch,i)=>i===vi?`<span class="v">${ch}</span>`:ch).join("")}${on?'<span class="me">e</span>':""}</div><span class="ipa">${on?i2:i1}</span><span class="ru">${on?r2:r1} · ${on?"как в алфавите":"коротко"}</span>`;
+    const b=el("button","",on?"− e":"+ e");b.onclick=()=>{on=!on;draw()};box.appendChild(b)};
+  draw();$("magic").appendChild(box)});
+
+const SYL=[["cake","o",1],["cat","c",1],["bike","o",1],["big","c",1],["home","o",1],["hot","c",1],["cute","o",1],["cup","c",1],["he","o",1],["bed","c",1],["five","o",1],["fish","c",1],["rose","o",1],["box","c",1],["tube","o",1],["bus","c",1]];
+function hiV(w){const i=[...w].findIndex(ch=>"aeiou".includes(ch));return [...w].map((ch,j)=>j===i?`<b style="color:var(--plum)">${ch}</b>`:ch).join("")}
+sorter($("sylpool"),[...document.querySelectorAll("#rd .colbox")],shuffle(SYL),([w,k])=>k,([w])=>`<span>${hiV(w)}</span>`);
+document.querySelectorAll("#sylpool .item").forEach(b=>b.dataset.out=b.textContent);
+
+[[["name","take","cat","lake"],"cat","a: в трёх словах «эй» (открытый), в cat — коротко «э»"],
+ [["pen","he","bed","red"],"he","e: в трёх словах коротко «э», в he — «и» как в алфавите"],
+ [["five","bike","sit","nine"],"sit","i: в трёх словах «ай», в sit — коротко «и»"],
+ [["dog","home","box","hot"],"home","o: в трёх словах коротко «о», в home — «оу»"],
+ [["cup","bus","tube","sun"],"tube","u: в трёх словах коротко «а», в tube — «ю»"]
+].forEach(([ws,odd,why])=>{addTotal();
+  const r=el("div","orow");const w=el("div","why");
+  shuffle(ws).forEach(x=>{const b=el("button","obtn",hiV(x));b.onclick=()=>{if(r.classList.contains("ok"))return;
+    if(x===odd){b.classList.add("good");r.classList.add("ok");w.textContent="✔ "+why;star()}else shake(b)};r.appendChild(b)});
+  r.appendChild(w);$("odd").appendChild(r)});
+</script>
