@@ -1,0 +1,451 @@
+<title>Numbers 0–100 &amp; Plurals</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column, sticky section nav, cards for rules and exercises */
+:root{color-scheme:light;
+  --bg:#f3f9f6; --card:#fff; --ink:#1f3a34; --muted:#5f7a73; --line:#dcebe5;
+  --accent:#1f8a6d; --accent2:#f08a24; --ok:#2a9d8f; --okbg:#d8f3ec; --bad:#e63946; --badbg:#fde2e4; --sel:#ffd166; --soft:#eef6f2; --tip:#fff4d6;
+  --c1:#3a86ff; --c2:#ff5d8f; --c3:#fb8500; --c4:#2a9d8f; --c5:#8338ec;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:19px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:960px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{text-align:center;padding:26px 16px 6px}
+header h1{margin:0;font-size:clamp(30px,7vw,50px);font-weight:900;color:var(--accent);text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:2px solid var(--line)}
+nav a{text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px}
+nav a:hover,nav a:focus-visible{border-color:var(--ink)}
+h2{font-size:34px;font-weight:900;margin:46px 0 8px;color:var(--accent)}
+h3{margin:0 0 4px;font-size:22px}
+.card,.ex{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin:18px 0;box-shadow:0 4px 0 var(--line)}
+.task{color:var(--muted);margin:0 0 12px;font-size:16px}
+.num{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:0 9px;margin-right:6px}
+.tip{background:var(--tip);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:17px}
+table.t{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:18px}
+table.t th,table.t td{border:2px solid var(--line);padding:8px;text-align:center}
+table.t th{background:var(--soft)}
+.tbl{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.grid div{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:17px;font-variant-numeric:tabular-nums}
+.grid b{color:var(--accent);font-size:20px;margin-right:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rule{border-radius:16px;padding:14px;background:var(--soft);border-left:6px solid var(--accent)}
+.rule h4{margin:0 0 4px;font-size:20px}
+.rule p{margin:0;font-size:17px}
+.rule .ex2{margin-top:6px;font-size:17px}
+.rule .ex2 b{color:var(--accent2)}
+ol.items{padding-left:28px;margin:0}
+ol.items li{margin:14px 0}
+.pic{font-size:30px;vertical-align:middle;margin:0 4px}
+.dig{display:inline-block;min-width:44px;font-weight:900;font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+/* gaps */
+.gap{display:inline-block;min-width:90px;padding:0 10px;border-bottom:3px dashed var(--muted);color:var(--muted);text-align:center;cursor:pointer;border-radius:8px 8px 0 0;font-weight:700;user-select:none}
+.gap:hover,.gap:focus-visible{background:var(--soft);outline:none}
+.gap.filled{color:var(--ink);background:#e7ecff;border-bottom-color:var(--c1)}
+.gap.ok{background:var(--okbg);border-bottom-color:var(--ok);color:var(--ok)}
+.gap.bad{background:var(--badbg);border-bottom-color:var(--bad);color:var(--bad)}
+.menu{position:absolute;display:none;flex-direction:column;background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:50;overflow:hidden}
+.menu button{font-family:inherit;font-size:18px;font-weight:700;border:none;background:var(--card);padding:8px 18px;text-align:left;cursor:pointer;color:var(--ink)}
+.menu button:hover,.menu button:focus-visible{background:var(--sel);outline:none}
+/* controls */
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.btn{font-family:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 18px;border-radius:999px;cursor:pointer}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:#fff}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.res{font-weight:900;font-size:18px}
+/* chips */
+.chip{display:inline-block;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 14px;margin:4px;font-weight:700;cursor:pointer;user-select:none;transition:transform .12s}
+.chip:hover{border-color:var(--ink);transform:translateY(-2px)}
+.chip.sel{background:var(--sel);border-color:#e0a800}
+.chip.ok{background:var(--okbg);border-color:var(--ok)}
+.chip.bad{background:var(--badbg);border-color:var(--bad)}
+.chip.done{background:var(--okbg);border-color:var(--ok);cursor:default;opacity:.85}
+.chip.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.chip{transition:none}.chip.shake{animation:none}}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.match .col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.match .chip{margin:0;text-align:center}
+.match .big{font-size:24px}
+.pool{min-height:60px;border:2px dashed var(--line);border-radius:14px;padding:8px;margin-bottom:12px;cursor:pointer}
+.cols{display:grid;gap:10px}
+.zone{min-height:140px;border:3px solid;border-radius:14px;padding:8px;cursor:pointer;min-width:0}
+.zone .lbl{font-weight:900;font-size:20px;margin:0 0 6px 4px}
+@media(max-width:700px){.cols{grid-template-columns:1fr 1fr!important}}
+.rows{display:flex;flex-direction:column;gap:10px}
+.rows .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.order{border:2px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
+.line{min-height:52px;border-bottom:3px solid var(--ink);margin-bottom:8px;padding:2px}
+.line.ok{background:var(--okbg)}.line.bad{background:var(--badbg)}
+.endmark{font-weight:900;font-size:22px}
+.prompt{font-size:16px;color:var(--muted);margin-left:6px}
+/* number machine */
+.machine{display:grid;gap:12px}
+.machine .lab{font-weight:900;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.key{font-family:inherit;font-size:20px;font-weight:900;width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.key:hover,.key:focus-visible{border-color:var(--ink);outline:none}
+.key.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.screen{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:16px;padding:14px 20px}
+.screen .d{font-size:48px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--sel);min-width:80px}
+.screen .w{font-size:30px;font-weight:700}
+#total{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#fff;font-weight:900;padding:10px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:20;font-size:17px}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:30px 0 70px}
+</style>
+
+<header>
+  <h1>🔢 Numbers 0–100 &amp; 🍎 Plurals</h1>
+  <p>Счёт до 100 · множественное число · всё вместе<br>Всё решается мышкой: кликай по пропускам и словам</p>
+</header>
+<nav>
+  <a href="#numbers">🔢 Numbers</a><a href="#plurals">🍎 Plurals</a><a href="#exceptions">⭐ Исключения</a><a href="#mix">🎯 Всё вместе</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= NUMBERS ================= -->
+<section id="numbers">
+  <h2>🔢 Numbers 0–100</h2>
+  <div class="card">
+    <h3>Шаг 1. 0–12 — просто запоминаем</h3>
+    <div class="grid" id="g0"></div>
+
+    <h3 style="margin-top:18px">Шаг 2. 13–19 — добавляем <span style="color:var(--accent2)">-teen</span></h3>
+    <div class="grid" id="g1"></div>
+
+    <h3 style="margin-top:18px">Шаг 3. Десятки — добавляем <span style="color:var(--accent2)">-ty</span></h3>
+    <div class="grid" id="g2"></div>
+
+    <h3 style="margin-top:18px">Шаг 4. Остальные числа — десяток + <b>дефис</b> + единица</h3>
+    <div class="grid">
+      <div><b>21</b>twenty-one</div><div><b>35</b>thirty-five</div><div><b>47</b>forty-seven</div><div><b>58</b>fifty-eight</div><div><b>64</b>sixty-four</div><div><b>99</b>ninety-nine</div>
+    </div>
+
+    <div class="tip">⚠️ <b>Ловушки:</b> <b>forty</b> — без буквы u (хотя four!) · <b>fifty</b>, а не fivety · <b>eighty</b> — одна t · <b>ninety</b> — с e.<br>
+    👂 <b>thirteen</b> или <b>thirty</b>? В <b>-teen</b> ударение в конце: thir<b>TEEN</b>. В <b>-ty</b> — в начале: <b>THIR</b>ty.<br>
+    ✍️ Не забывай дефис: <b>twenty-one</b>, а не twenty one.</div>
+  </div>
+
+  <section class="ex" id="mach">
+    <h3><span class="num">★</span>Number machine</h3>
+    <p class="task">Нажми на десятки и единицы — машина покажет, как пишется число. Прочитай его вслух!</p>
+    <div class="machine">
+      <div><div class="lab">Десятки</div><div class="keys" id="kT"></div></div>
+      <div><div class="lab">Единицы</div><div class="keys" id="kU"></div></div>
+      <div class="screen"><span class="d" id="mD">47</span><span class="w" id="mW">forty-seven</span></div>
+    </div>
+  </section>
+
+  <section class="ex" id="n1" data-type="match">
+    <h3><span class="num">1</span>Match the tens.</h3>
+    <p class="task">Нажми на число, потом на слово.</p>
+  </section>
+
+  <section class="ex" id="n2" data-type="gaps">
+    <h3><span class="num">2</span>-teen or -ty?</h3>
+    <ol class="items">
+      <li><span class="dig">13</span> <span class="gap" data-a="thirteen" data-o="thirty|thirteen"></span></li>
+      <li><span class="dig">30</span> <span class="gap" data-a="thirty" data-o="thirty|thirteen"></span></li>
+      <li><span class="dig">40</span> <span class="gap" data-a="forty" data-o="fourteen|forty"></span></li>
+      <li><span class="dig">14</span> <span class="gap" data-a="fourteen" data-o="fourteen|forty"></span></li>
+      <li><span class="dig">15</span> <span class="gap" data-a="fifteen" data-o="fifty|fifteen"></span></li>
+      <li><span class="dig">50</span> <span class="gap" data-a="fifty" data-o="fifty|fifteen"></span></li>
+      <li><span class="dig">80</span> <span class="gap" data-a="eighty" data-o="eighteen|eighty"></span></li>
+      <li><span class="dig">19</span> <span class="gap" data-a="nineteen" data-o="ninety|nineteen"></span></li>
+    </ol>
+  </section>
+
+  <section class="ex" id="n3" data-type="gaps">
+    <h3><span class="num">3</span>Build the number.</h3>
+    <p class="task">Собери число из двух частей.</p>
+    <ol class="items">
+      <li><span class="dig">47</span> = <span class="gap" data-a="forty" data-o="fourteen|forty|fourty"></span> - <span class="gap" data-a="seven" data-o="seventy|seven|six"></span></li>
+      <li><span class="dig">23</span> = <span class="gap" data-a="twenty" data-o="twenty|twelve|thirty"></span> - <span class="gap" data-a="three" data-o="two|three|thirteen"></span></li>
+      <li><span class="dig">89</span> = <span class="gap" data-a="eighty" data-o="eighteen|eightty|eighty"></span> - <span class="gap" data-a="nine" data-o="nine|nineteen|ninety"></span></li>
+      <li><span class="dig">51</span> = <span class="gap" data-a="fifty" data-o="fivety|fifty|fifteen"></span> - <span class="gap" data-a="one" data-o="eleven|one|first"></span></li>
+      <li><span class="dig">65</span> = <span class="gap" data-a="sixty" data-o="sixty|sixteen|fifty"></span> - <span class="gap" data-a="five" data-o="five|fifteen|six"></span></li>
+      <li><span class="dig">72</span> = <span class="gap" data-a="seventy" data-o="seventeen|seventy|twenty"></span> - <span class="gap" data-a="two" data-o="twelve|twenty|two"></span></li>
+      <li><span class="dig">98</span> = <span class="gap" data-a="ninety" data-o="ninty|ninety|nineteen"></span> - <span class="gap" data-a="eight" data-o="eight|eighty|eighteen"></span></li>
+    </ol>
+  </section>
+
+  <section class="ex" id="n4" data-type="choose">
+    <h3><span class="num">4</span>Choose the correct spelling.</h3>
+    <p class="task">Нажми на слово, написанное правильно.</p>
+  </section>
+
+  <section class="ex" id="n5" data-type="gaps">
+    <h3><span class="num">5</span>Count!</h3>
+    <ol class="items">
+      <li>30 + 15 = <span class="gap" data-a="forty-five" data-o="fifty-four|forty-five|fourteen-five"></span></li>
+      <li>50 + 50 = <span class="gap" data-a="one hundred" data-o="one hundred|fifty-fifty|ten"></span></li>
+      <li>100 − 1 = <span class="gap" data-a="ninety-nine" data-o="nineteen-nine|ninety|ninety-nine"></span></li>
+      <li>20 + 22 = <span class="gap" data-a="forty-two" data-o="forty-two|twenty-four|fourty-two"></span></li>
+      <li>60 + 7 = <span class="gap" data-a="sixty-seven" data-o="seventy-six|sixty-seven|sixteen-seven"></span></li>
+      <li>33 + 33 = <span class="gap" data-a="sixty-six" data-o="sixty-six|thirty-three|sixty-three"></span></li>
+      <li>10 − 10 = <span class="gap" data-a="zero" data-o="ten|one|zero"></span></li>
+      <li>40 + 40 + 1 = <span class="gap" data-a="eighty-one" data-o="eighteen-one|eighty-one|forty-one"></span></li>
+    </ol>
+  </section>
+</section>
+
+<!-- ================= PLURALS ================= -->
+<section id="plurals">
+  <h2>🍎 Plurals — множественное число</h2>
+  <div class="card">
+    <p style="margin-top:0">Один предмет — <b>a cat</b>. Много — <b>cats</b>. Чтобы сделать множественное число, обычно добавляем <b>-s</b>. Но есть несколько правил:</p>
+    <div class="rules">
+      <div class="rule"><h4>1. Обычно + s</h4><p>Большинство слов.</p><div class="ex2">cat → cat<b>s</b> · book → book<b>s</b> · apple → apple<b>s</b></div></div>
+      <div class="rule"><h4>2. + es</h4><p>После <b>s, ss, sh, ch, x</b> и <b>o</b> — иначе не выговорить.</p><div class="ex2">bus → bus<b>es</b> · box → box<b>es</b> · watch → watch<b>es</b> · tomato → tomato<b>es</b></div></div>
+      <div class="rule"><h4>3. согласная + y → ies</h4><p>Y меняется на <b>i</b>, добавляем <b>es</b>.</p><div class="ex2">baby → bab<b>ies</b> · city → cit<b>ies</b> · lady → lad<b>ies</b></div></div>
+      <div class="rule"><h4>4. гласная + y → + s</h4><p>Если перед y гласная, просто + s.</p><div class="ex2">boy → boy<b>s</b> · toy → toy<b>s</b> · key → key<b>s</b></div></div>
+      <div class="rule"><h4>5. f / fe → ves</h4><p>F или fe меняем на <b>ves</b>.</p><div class="ex2">leaf → lea<b>ves</b> · knife → kni<b>ves</b> · wolf → wol<b>ves</b></div></div>
+    </div>
+    <div class="tip">⚠️ Некоторые слова на <b>o</b> берут просто <b>-s</b>: photo<b>s</b>, piano<b>s</b>, zoo<b>s</b>. С <b>-es</b> запомни главные: <b>tomatoes, potatoes, heroes</b>.</div>
+  </div>
+
+  <section class="ex" id="p1" data-type="sort">
+    <h3><span class="num">6</span>-s, -es, -ies or -ves?</h3>
+    <p class="task">Нажми на слово, потом на колонку с правильным окончанием.</p>
+  </section>
+
+  <section class="ex" id="p2" data-type="gaps">
+    <h3><span class="num">7</span>One… many…</h3>
+    <ol class="items">
+      <li>one box → two <span class="gap" data-a="boxes" data-o="boxs|boxes|boxies"></span></li>
+      <li>one baby → three <span class="gap" data-a="babies" data-o="babys|babyes|babies"></span></li>
+      <li>one knife → four <span class="gap" data-a="knives" data-o="knives|knifes|knifies"></span></li>
+      <li>one key → five <span class="gap" data-a="keys" data-o="keies|keys|kies"></span></li>
+      <li>one potato → six <span class="gap" data-a="potatoes" data-o="potatos|potatoies|potatoes"></span></li>
+      <li>one glass → seven <span class="gap" data-a="glasses" data-o="glasses|glass|glassies"></span></li>
+      <li>one story → eight <span class="gap" data-a="stories" data-o="storys|stories|storyes"></span></li>
+      <li>one shelf → nine <span class="gap" data-a="shelves" data-o="shelfs|shelfes|shelves"></span></li>
+      <li>one photo → ten <span class="gap" data-a="photos" data-o="photos|photoes|photoies"></span></li>
+    </ol>
+  </section>
+</section>
+
+<!-- ================= EXCEPTIONS ================= -->
+<section id="exceptions">
+  <h2>⭐ Слова-исключения</h2>
+  <div class="card">
+    <p style="margin-top:0">Эти слова не подчиняются правилам — их просто запоминаем!</p>
+    <div class="tbl"><table class="t">
+      <tr><th>Один</th><th>Много</th><th>Один</th><th>Много</th></tr>
+      <tr><td>👨 a man</td><td><b>men</b></td><td>🦶 a foot</td><td><b>feet</b></td></tr>
+      <tr><td>👩 a woman</td><td><b>women</b></td><td>🦷 a tooth</td><td><b>teeth</b></td></tr>
+      <tr><td>🧒 a child</td><td><b>children</b></td><td>🐭 a mouse</td><td><b>mice</b></td></tr>
+      <tr><td>🧍 a person</td><td><b>people</b></td><td>🪿 a goose</td><td><b>geese</b></td></tr>
+    </table></div>
+    <div class="tip">🐑 <b>Не меняются совсем:</b> one sheep → five <b>sheep</b> · one fish → ten <b>fish</b> · one deer → two <b>deer</b>.</div>
+  </div>
+
+  <section class="ex" id="e1" data-type="match">
+    <h3><span class="num">8</span>Match one and many.</h3>
+    <p class="task">Нажми на слово слева, потом на его множественное число.</p>
+  </section>
+
+  <section class="ex" id="e2" data-type="choose">
+    <h3><span class="num">9</span>Which sentence is correct?</h3>
+    <p class="task">Нажми на правильное предложение.</p>
+  </section>
+</section>
+
+<!-- ================= MIX ================= -->
+<section id="mix">
+  <h2>🎯 Всё вместе: числа + множественное число</h2>
+  <div class="card">
+    <p style="margin:0">Число + слово во множественном числе: <span class="dig">45</span><span class="pic">🧒</span> → <b>forty-five children</b> · <span class="dig">78</span><span class="pic">🍊</span> → <b>seventy-eight oranges</b></p>
+    <div class="tip">🔑 После <b>one</b> — единственное число: <b>one apple</b>. После всех остальных чисел — множественное: <b>two apples, ninety apples</b>.</div>
+  </div>
+
+  <section class="ex" id="m1" data-type="gaps">
+    <h3><span class="num">10</span>How many? Write in words.</h3>
+    <p class="task">Выбери число словами и слово во множественном числе.</p>
+    <ol class="items">
+      <li><span class="dig">45</span><span class="pic">🧒</span> <span class="gap" data-a="forty-five" data-o="fifty-four|forty-five|fourty-five"></span> <span class="gap" data-a="children" data-o="childs|children|childrens"></span></li>
+      <li><span class="dig">78</span><span class="pic">🍊</span> <span class="gap" data-a="seventy-eight" data-o="seventy-eight|eighty-seven|seventeen-eight"></span> <span class="gap" data-a="oranges" data-o="orangies|oranges|orange"></span></li>
+      <li><span class="dig">12</span><span class="pic">📦</span> <span class="gap" data-a="twelve" data-o="twenty|twelve|two-ten"></span> <span class="gap" data-a="boxes" data-o="boxes|boxs|boxen"></span></li>
+      <li><span class="dig">33</span><span class="pic">🐭</span> <span class="gap" data-a="thirty-three" data-o="thirteen-three|thirty-three|three-three"></span> <span class="gap" data-a="mice" data-o="mouses|mices|mice"></span></li>
+      <li><span class="dig">99</span><span class="pic">🐑</span> <span class="gap" data-a="ninety-nine" data-o="ninety-nine|ninty-nine|nineteen-nine"></span> <span class="gap" data-a="sheep" data-o="sheeps|sheep|sheepes"></span></li>
+      <li><span class="dig">50</span><span class="pic">🍅</span> <span class="gap" data-a="fifty" data-o="fifteen|fivety|fifty"></span> <span class="gap" data-a="tomatoes" data-o="tomatos|tomatoes|tomatoies"></span></li>
+      <li><span class="dig">24</span><span class="pic">🐺</span> <span class="gap" data-a="twenty-four" data-o="twenty-four|forty-two|twelve-four"></span> <span class="gap" data-a="wolves" data-o="wolfs|wolves|wolfes"></span></li>
+      <li><span class="dig">87</span><span class="pic">🍒</span> <span class="gap" data-a="eighty-seven" data-o="seventy-eight|eighty-seven|eighteen-seven"></span> <span class="gap" data-a="cherries" data-o="cherrys|cherries|cherryes"></span></li>
+      <li><span class="dig">61</span><span class="pic">🦷</span> <span class="gap" data-a="sixty-one" data-o="sixty-one|sixteen-one|sixty-first"></span> <span class="gap" data-a="teeth" data-o="tooths|teeths|teeth"></span></li>
+      <li><span class="dig">100</span><span class="pic">🧍</span> <span class="gap" data-a="one hundred" data-o="one hundred|ten-ten|one hundreed"></span> <span class="gap" data-a="people" data-o="persons|peoples|people"></span></li>
+    </ol>
+  </section>
+
+  <section class="ex" id="m2" data-type="choose">
+    <h3><span class="num">11</span>Find the mistake.</h3>
+    <p class="task">Одно из двух содержит ошибку в числе или в слове. Нажми на правильный вариант.</p>
+  </section>
+
+  <section class="ex" id="m3" data-type="order">
+    <h3><span class="num">12</span>Make a sentence.</h3>
+    <p class="task">Нажимай на слова по порядку. Ошибся — нажми на слово в строчке, и оно вернётся.</p>
+  </section>
+</section>
+
+<footer>🏆 Well done! Посчитай свои звёзды внизу справа.</footer>
+</div>
+
+<div class="menu" id="menu" role="menu"></div>
+<div id="total" aria-live="polite">⭐ 0</div>
+
+<script>
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const PH='…………';
+const COLORS=['var(--c1)','var(--c2)','var(--c3)','var(--c5)','var(--c4)'];
+
+/* ---------- number words ---------- */
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function word(n){ if(n===100) return 'one hundred'; if(n<20) return ONES[n]; const t=Math.floor(n/10),u=n%10; return TENS[t]+(u?'-'+ONES[u]:''); }
+function fillGrid(id,nums){const g=document.getElementById(id);nums.forEach(n=>{const d=document.createElement('div');d.innerHTML='<b>'+n+'</b>'+word(n);g.appendChild(d);});}
+fillGrid('g0',[0,1,2,3,4,5,6,7,8,9,10,11,12]);
+fillGrid('g1',[13,14,15,16,17,18,19]);
+fillGrid('g2',[20,30,40,50,60,70,80,90,100]);
+
+/* ---------- number machine ---------- */
+(function(){
+  let t=4,u=7; const kT=document.getElementById('kT'),kU=document.getElementById('kU');
+  function draw(){ const n=t===10?100:t*10+u; document.getElementById('mD').textContent=n; document.getElementById('mW').textContent=word(n);
+    kT.querySelectorAll('.key').forEach(k=>k.classList.toggle('on',+k.dataset.v===t));
+    kU.querySelectorAll('.key').forEach(k=>{k.classList.toggle('on',+k.dataset.v===u);k.disabled=(t===10);k.style.opacity=t===10?.35:1;}); }
+  for(let i=0;i<=10;i++){const b=document.createElement('button');b.className='key';b.dataset.v=i;b.textContent=i===10?'100':i*10;b.style.width=i===10?'64px':'';b.onclick=()=>{t=i;draw();};kT.appendChild(b);}
+  for(let i=0;i<=9;i++){const b=document.createElement('button');b.className='key';b.dataset.v=i;b.textContent=i;b.onclick=()=>{u=i;draw();};kU.appendChild(b);}
+  draw();
+})();
+
+/* ---------- DATA ---------- */
+const DATA={
+  n1:{big:true,pairs:[['10','ten'],['20','twenty'],['30','thirty'],['40','forty'],['50','fifty'],['60','sixty'],['70','seventy'],['80','eighty'],['90','ninety'],['100','one hundred']]},
+  n4:{rows:[['forty','fourty'],['fifty','fivety'],['ninety','ninty'],['eighty','eightty'],['twenty-five','twenty five'],['thirty-three','threety-three'],['one hundred','one hundreed'],['twelve','twelf']]},
+  p1:{zones:[['-s','s'],['-es','es'],['-ies','ies'],['-ves','ves']],
+      items:[['cat','s'],['book','s'],['toy','s'],['boy','s'],['apple','s'],['box','es'],['bus','es'],['dress','es'],['watch','es'],['dish','es'],['tomato','es'],['baby','ies'],['city','ies'],['family','ies'],['lady','ies'],['leaf','ves'],['knife','ves'],['wolf','ves'],['wife','ves']]},
+  e1:{pairs:[['man','men'],['woman','women'],['child','children'],['foot','feet'],['tooth','teeth'],['mouse','mice'],['goose','geese'],['person','people'],['sheep','sheep'],['fish','fish']].map(p=>[p[0],p[1]])},
+  e2:{rows:[['I have got two feet.','I have got two foots.'],['There are five children.','There are five childs.'],['I can see three mice.','I can see three mouses.'],['Brush your teeth!','Brush your tooths!'],['Look at the sheep!','Look at the sheeps!'],['Two women are here.','Two womans are here.'],['Many people like pizza.','Many peoples like pizza.']]},
+  m2:{rows:[['twenty-two apples','twenty-two apple'],['one cat','one cats'],['forty boxes','fourty boxes'],['fifteen babies','fifteen babys'],['sixty-six men','sixty-six mans'],['ninety leaves','ninety leafs'],['eighty-eight geese','eighty-eight gooses']]},
+  m3:{items:[['There are forty-five children in the park','.'],['I have got twelve pencils','.'],['My granny has got thirty-three geese','.'],['How many potatoes are there','?'],['We can see seventy-eight sheep','.']]}
+};
+/* match with identical words (sheep/fish): match by key, fine */
+
+/* ---------- stars ---------- */
+const scores={};
+function setScore(id,v){scores[id]=v;let s=0;for(const k in scores)s+=scores[k];document.getElementById('total').textContent='⭐ '+s;}
+
+/* ---------- shell ---------- */
+document.querySelectorAll('.ex[data-type]').forEach(ex=>{
+  const t=ex.dataset.type;
+  if(t!=='gaps'){const body=document.createElement('div');body.className='body';ex.appendChild(body);}
+  const c=document.createElement('div');c.className='ctrl';
+  const needCheck=(t==='gaps'||t==='sort'||t==='order');
+  c.innerHTML=(needCheck?'<button class="btn main check">Проверить</button>':'')+'<button class="btn reset">Заново</button><span class="res" aria-live="polite"></span>';
+  ex.appendChild(c);
+});
+function result(ex,ok,total){const r=ex.querySelector('.res');r.textContent=(ok===total?'🎉 Отлично! ':'')+ok+' из '+total;r.style.color=ok===total?'var(--ok)':'var(--ink)';setScore(ex.id,ok);}
+function clearRes(ex){ex.querySelector('.res').textContent='';}
+
+/* ---------- gaps ---------- */
+const menu=document.getElementById('menu');let activeGap=null;
+document.querySelectorAll('.gap').forEach(g=>{g.textContent=PH;g.tabIndex=0;g.setAttribute('role','button');});
+function openMenu(g){
+  activeGap=g;menu.innerHTML='';
+  g.dataset.o.split('|').forEach(o=>{const b=document.createElement('button');b.textContent=o;b.setAttribute('role','menuitem');menu.appendChild(b);});
+  menu.style.display='flex';
+  const r=g.getBoundingClientRect(),w=menu.offsetWidth,vw=document.documentElement.clientWidth;
+  let left=r.left+window.scrollX;if(left+w>window.scrollX+vw-8)left=window.scrollX+vw-w-8;
+  menu.style.left=Math.max(8,left)+'px';menu.style.top=(r.bottom+window.scrollY+6)+'px';
+}
+function closeMenu(){menu.style.display='none';activeGap=null;}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('.gap');
+  if(g){e.stopPropagation();if(activeGap===g){closeMenu();return;}openMenu(g);return;}
+  const o=e.target.closest('#menu button');
+  if(o&&activeGap){activeGap.textContent=o.textContent;activeGap.dataset.v=o.textContent;activeGap.className='gap filled';const ex=activeGap.closest('.ex');if(ex)clearRes(ex);closeMenu();return;}
+  closeMenu();
+});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.gap');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.click();}if(e.key==='Escape')closeMenu();});
+function checkGaps(ex){let ok=0;const gs=ex.querySelectorAll('.gap');gs.forEach(g=>{if(g.dataset.v===g.dataset.a){ok++;g.className='gap ok';}else g.className='gap bad';});result(ex,ok,gs.length);}
+function resetGaps(ex){ex.querySelectorAll('.gap').forEach(g=>{g.textContent=PH;delete g.dataset.v;g.className='gap';});clearRes(ex);setScore(ex.id,0);}
+
+/* ---------- match ---------- */
+function initMatch(ex){
+  const d=DATA[ex.id],body=ex.querySelector('.body');clearRes(ex);setScore(ex.id,0);
+  body.innerHTML='<div class="match"><div class="col L"></div><div class="col R"></div></div>';
+  const L=body.querySelector('.L'),R=body.querySelector('.R');let selL=null,done=0;
+  shuffle(d.pairs.map((p,i)=>[p[0],p[1],i])).forEach(([a,b,i])=>{const s=document.createElement('span');s.className='chip'+(d.big?' big':'');s.textContent=a;s.dataset.k=i;L.appendChild(s);
+    s.onclick=()=>{if(s.classList.contains('done'))return;L.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');selL=s;};});
+  shuffle(d.pairs.map((p,i)=>[p[0],p[1],i])).forEach(([a,b,i])=>{const s=document.createElement('span');s.className='chip';s.textContent=b;s.dataset.w=b;R.appendChild(s);
+    s.onclick=()=>{if(s.classList.contains('done')||!selL)return;
+      if(d.pairs[+selL.dataset.k][1]===b){selL.className='chip done'+(d.big?' big':'');s.className='chip done';selL=null;done++;result(ex,done,d.pairs.length);}
+      else{s.classList.add('bad','shake');setTimeout(()=>s.classList.remove('bad','shake'),400);}};});
+}
+
+/* ---------- sort ---------- */
+function initSort(ex){
+  const d=DATA[ex.id],body=ex.querySelector('.body');clearRes(ex);setScore(ex.id,0);
+  body.innerHTML='<div class="pool"></div><div class="cols" style="grid-template-columns:repeat('+d.zones.length+',1fr)"></div>';
+  const pool=body.querySelector('.pool'),cols=body.querySelector('.cols');let sel=null;
+  d.zones.forEach(([lbl,z],i)=>{const zd=document.createElement('div');zd.className='zone';zd.dataset.z=z;zd.style.borderColor=COLORS[i%5];zd.innerHTML='<div class="lbl" style="color:'+COLORS[i%5]+'">'+lbl+'</div>';cols.appendChild(zd);});
+  shuffle(d.items).forEach(([w,z])=>{const s=document.createElement('span');s.className='chip';s.textContent=w;s.dataset.z=z;pool.appendChild(s);
+    s.onclick=e=>{e.stopPropagation();body.querySelectorAll('.chip').forEach(x=>x.classList.remove('ok','bad'));
+      if(sel===s){s.classList.remove('sel');sel=null;return;}
+      body.querySelectorAll('.chip.sel').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');sel=s;};});
+  [pool,...cols.children].forEach(z=>z.onclick=()=>{if(!sel)return;z.appendChild(sel);sel.classList.remove('sel');sel=null;clearRes(ex);});
+}
+function checkSort(ex){
+  const d=DATA[ex.id];let ok=0;
+  ex.querySelectorAll('.zone').forEach(z=>z.querySelectorAll('.chip').forEach(c=>{if(c.dataset.z===z.dataset.z){ok++;c.classList.add('ok');}else c.classList.add('bad');}));
+  result(ex,ok,d.items.length);
+  const left=ex.querySelectorAll('.pool .chip').length;if(left)ex.querySelector('.res').textContent+=' · осталось: '+left;
+}
+
+/* ---------- choose ---------- */
+function initChoose(ex){
+  const d=DATA[ex.id],body=ex.querySelector('.body');clearRes(ex);setScore(ex.id,0);
+  body.innerHTML='<div class="rows"></div>';const box=body.firstChild;let done=0;
+  d.rows.forEach(([good,bad],i)=>{
+    const row=document.createElement('div');row.className='row';row.innerHTML='<b>'+(i+1)+'.</b>';
+    shuffle([[good,1],[bad,0]]).forEach(([t,isOk])=>{const s=document.createElement('span');s.className='chip';s.textContent=t;
+      s.onclick=()=>{if(row.dataset.d)return;
+        if(isOk){s.className='chip ok';row.dataset.d=1;done++;result(ex,done,d.rows.length);}
+        else{s.classList.add('bad','shake');setTimeout(()=>s.classList.remove('shake'),400);}};
+      row.appendChild(s);});
+    box.appendChild(row);});
+}
+
+/* ---------- order ---------- */
+function initOrder(ex){
+  const d=DATA[ex.id],body=ex.querySelector('.body');clearRes(ex);setScore(ex.id,0);body.innerHTML='';
+  d.items.forEach(([ans,end],i)=>{
+    const o=document.createElement('div');o.className='order';o.dataset.a=ans;
+    o.innerHTML='<b>'+(i+1)+'.</b><div class="line"></div><div class="src"></div>';
+    const line=o.querySelector('.line'),src=o.querySelector('.src');
+    const em=document.createElement('span');em.className='endmark';em.textContent=end;
+    const words=ans.split(' ');let sh=shuffle(words);while(sh.join(' ')===ans&&words.length>1)sh=shuffle(words);
+    sh.forEach(w=>{const s=document.createElement('span');s.className='chip';s.textContent=w;
+      s.onclick=()=>{line.classList.remove('ok','bad');if(s.parentNode===src)line.insertBefore(s,em);else src.appendChild(s);clearRes(ex);};
+      src.appendChild(s);});
+    line.appendChild(em);body.appendChild(o);});
+}
+function checkOrder(ex){
+  let ok=0;const os=ex.querySelectorAll('.order');
+  os.forEach(o=>{const line=o.querySelector('.line');const got=[...line.querySelectorAll('.chip')].map(c=>c.textContent).join(' ');
+    if(got===o.dataset.a){ok++;line.className='line ok';}else line.className='line bad';});
+  result(ex,ok,os.length);
+}
+
+/* ---------- wire up ---------- */
+const H={gaps:{check:checkGaps,reset:resetGaps},match:{reset:initMatch},sort:{check:checkSort,reset:initSort},choose:{reset:initChoose},order:{check:checkOrder,reset:initOrder}};
+document.querySelectorAll('.ex[data-type]').forEach(ex=>{
+  const h=H[ex.dataset.type];
+  const c=ex.querySelector('.check');if(c)c.onclick=()=>h.check(ex);
+  ex.querySelector('.reset').onclick=()=>h.reset(ex);
+  if(ex.dataset.type!=='gaps')h.reset(ex);
+});
+</script>
