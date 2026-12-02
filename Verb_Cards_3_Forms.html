@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verb Cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: one big flip card centred on squared notebook paper; mode tabs and progress above, answer buttons below */
+:root{
+  --bg:#F7FAFF;--card:#FFFFFF;--ink:#1E2A5A;--muted:#5C6790;--line:#D4DDF2;--soft:#EEF3FF;--grid:#DCE6F8;
+  --en:#2F7BEA;--ru:#F0517A;--hl:#FFE45C;--ok:#13A97B;--ok-bg:#DDF5EC;--no:#E5484D;--no-bg:#FFE4E4;
+  --display:"Comfortaa","Trebuchet MS",system-ui,sans-serif;--body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121729;--card:#1B2240;--ink:#E8ECFF;--muted:#A3ACD6;--line:#2E3863;--soft:#232B52;--grid:#1C2440;--hl:#8A7A1E;--ok:#4BD898;--ok-bg:#173A2C;--no:#FF7B7F;--no-bg:#3D1F25;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121729;--card:#1B2240;--ink:#E8ECFF;--muted:#A3ACD6;--line:#2E3863;--soft:#232B52;--grid:#1C2440;--hl:#8A7A1E;--ok:#4BD898;--ok-bg:#173A2C;--no:#FF7B7F;--no-bg:#3D1F25;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:17px/1.5 var(--body)}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 48px;display:grid;gap:14px}
+.eyebrow{margin:0;font:800 .78rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{margin:4px 0 6px;font:700 clamp(2.2rem,8vw,3rem)/1 var(--display);text-wrap:balance}
+h1 span{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 4px}
+.lead{margin:0;color:var(--muted);font-weight:600}
+.sticky{position:relative;background:#FFF4A8;color:#2A2A1A;border-radius:4px 4px 18px 4px;padding:22px 18px 14px;box-shadow:0 8px 16px rgba(30,42,90,.14);transform:rotate(-.5deg)}
+.sticky::before{content:"";position:absolute;top:-11px;left:50%;width:100px;height:24px;transform:translateX(-50%) rotate(2deg);background:rgba(160,200,255,.6);border-radius:3px}
+.sticky p{margin:0 0 6px}.sticky p:last-child{margin:0}
+.tag{display:inline-block;border-radius:6px;padding:0 8px;font-weight:800;color:#fff}
+.tag.en{background:var(--en)}.tag.ru{background:var(--ru)}
+.ctr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{font:800 .92rem var(--body);background:transparent;color:var(--ink);border:0;padding:7px 14px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--card)}
+.prog{display:flex;gap:14px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.prog .k{color:var(--ok)}.prog .d{color:var(--no)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.card{position:relative;width:100%;height:280px;border:0;padding:0;background:none;cursor:pointer;perspective:1100px;font:inherit;color:var(--ink)}
+.face{position:absolute;inset:0;border-radius:22px;display:grid;place-content:center;justify-items:center;gap:10px;padding:20px;text-align:center;backface-visibility:hidden;transition:transform .5s;border:2.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.face.f{background:var(--card)}
+.face.bk{transform:rotateY(180deg)}
+.card.flip .f{transform:rotateY(180deg)}.card.flip .bk{transform:rotateY(360deg)}
+.card.en .f .badge{background:var(--en)}.card.ru .f .badge{background:var(--ru)}
+.card.en .bk{background:var(--ru);color:#fff}.card.ru .bk{background:var(--en);color:#fff}
+.badge{font:800 .78rem var(--body);letter-spacing:.05em;color:#fff;border-radius:999px;padding:3px 12px}
+.forms{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 10px;font:700 clamp(1.6rem,7.5vw,2.4rem)/1.15 var(--display)}
+.forms i{font-style:normal;opacity:.45}
+.fm{display:inline-grid;justify-items:center;gap:2px}.fm small{font:800 .7rem var(--body);letter-spacing:.06em;opacity:.7}
+.ru-word{font:700 clamp(2rem,9vw,2.8rem)/1.1 var(--display)}
+.ask{font-size:.95rem;color:var(--muted);font-weight:700}
+.bk .ask{color:rgba(255,255,255,.85)}
+.cols{display:flex;gap:18px;justify-content:center;font:800 .72rem var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+@media (prefers-reduced-motion:reduce){.face{transition:none}}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{font:800 1.05rem var(--body);border-radius:14px;padding:12px;cursor:pointer;border:2.5px solid var(--ink);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.no{color:var(--no);border-color:var(--no);box-shadow:4px 4px 0 var(--no)}
+.btn.yes{color:var(--ok);border-color:var(--ok);box-shadow:4px 4px 0 var(--ok)}
+.btn.main{background:var(--ink);color:var(--card)}
+.result{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:18px;display:grid;gap:10px}
+.result b.big{font:700 3rem/1 var(--display)}
+.result p{margin:0}
+.miss{display:grid;gap:6px}
+.miss div{background:var(--soft);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.miss span{font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+summary{cursor:pointer;font-weight:800}
+.tbl{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:800 .72rem var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td:nth-child(2),td:nth-child(3){color:var(--en);font-weight:800}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Past Simple · Irregular Verbs</p>
+    <h1>Verb <span>Cards</span></h1>
+    <p class="lead">50 неправильных глаголов в трёх формах.</p>
+  </header>
+
+  <div class="sticky">
+    <p>Карточки чередуются сами:</p>
+    <p><span class="tag en">EN</span> видишь <b>3 формы</b> (bring – brought – brought) → скажи <b>перевод</b>.</p>
+    <p><span class="tag ru">RU</span> видишь <b>русское слово</b> (приносить) → скажи <b>3 формы</b> по-английски.</p>
+    <p>Скажи ответ вслух, потом нажми на карточку и проверь себя. Честно отмечай <b>Знаю</b> или <b>Не знаю</b>.</p>
+  </div>
+
+  <div class="ctr">
+    <div class="seg" id="size" role="group" aria-label="How many cards">
+      <button type="button" data-n="10" class="on">10</button><button type="button" data-n="20">20</button><button type="button" data-n="50">All 50</button>
+    </div>
+    <div class="prog" id="prog"></div>
+  </div>
+  <div class="bar"><i id="barfill" style="width:0"></i></div>
+
+  <main id="stage"></main>
+
+  <details>
+    <summary>Таблица всех 50 глаголов</summary>
+    <div class="tbl"><table id="tbl"><thead><tr><th>V1</th><th>V2 (Past)</th><th>V3</th><th>Перевод</th></tr></thead><tbody></tbody></table></div>
+  </details>
+</div>
+
+<script>
+const V=[["be","was / were","been","быть"],["become","became","become","становиться"],["begin","began","begun","начинать"],["break","broke","broken","ломать"],["bring","brought","brought","приносить"],
+["build","built","built","строить"],["buy","bought","bought","покупать"],["catch","caught","caught","ловить"],["choose","chose","chosen","выбирать"],["come","came","come","приходить"],
+["cut","cut","cut","резать"],["do","did","done","делать"],["draw","drew","drawn","рисовать"],["drink","drank","drunk","пить"],["drive","drove","driven","водить машину"],
+["eat","ate","eaten","есть, кушать"],["fall","fell","fallen","падать"],["feel","felt","felt","чувствовать"],["find","found","found","находить"],["fly","flew","flown","летать"],
+["forget","forgot","forgotten","забывать"],["get","got","got","получать"],["give","gave","given","давать"],["go","went","gone","идти, ехать"],["have","had","had","иметь"],
+["hear","heard","heard","слышать"],["know","knew","known","знать"],["leave","left","left","уходить, оставлять"],["lose","lost","lost","терять"],["make","made","made","делать, создавать"],
+["meet","met","met","встречать"],["pay","paid","paid","платить"],["put","put","put","класть"],["read","read","read","читать"],["ride","rode","ridden","ездить (верхом, на велосипеде)"],
+["run","ran","run","бежать"],["say","said","said","сказать"],["see","saw","seen","видеть"],["sell","sold","sold","продавать"],["sing","sang","sung","петь"],
+["sit","sat","sat","сидеть"],["sleep","slept","slept","спать"],["speak","spoke","spoken","говорить"],["swim","swam","swum","плавать"],["take","took","taken","брать"],
+["teach","taught","taught","учить (кого-то)"],["tell","told","told","рассказывать"],["think","thought","thought","думать"],["win","won","won","побеждать"],["write","wrote","written","писать"]];
+const $=s=>document.querySelector(s);
+const h=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.innerHTML=x; return e;};
+const shuffle=a=>{a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const forms=v=>`<div class="forms">${[0,1,2].map(k=>`<span class="fm">${v[k]}<small>V${k+1}</small></span>`).join("<i>–</i>")}</div>`;
+let size=10, deck=[], pos=0, know=[], dont=[];
+const stage=$("#stage");
+
+function start(list){ deck=shuffle(list||V).slice(0,list?999:size); pos=0; know=[]; dont=[]; show(); }
+function prog(){ $("#prog").innerHTML=`<span>${Math.min(pos+1,deck.length)} / ${deck.length}</span><span class="k">✓ ${know.length}</span><span class="d">✗ ${dont.length}</span>`; $("#barfill").style.width=(pos/deck.length*100)+"%"; }
+function show(){
+  stage.innerHTML=""; prog();
+  if(pos>=deck.length) return end();
+  const v=deck[pos], en=pos%2===0;
+  const front=en?`<span class="badge">EN → RU</span>${forms(v)}<span class="ask">Как переводится?</span>`:`<span class="badge">RU → EN</span><div class="ru-word">${v[3]}</div><span class="ask">Назови 3 формы</span>`;
+  const back=en?`<span class="ask">${v[0]} – ${v[1]} – ${v[2]}</span><div class="ru-word">${v[3]}</div>`:`<span class="ask">${v[3]}</span>${forms(v)}`;
+  const card=h("button","card "+(en?"en":"ru"),`<div class="face f">${front}<span class="ask" style="font-size:.82rem;opacity:.8">Нажми, чтобы перевернуть</span></div><div class="face bk">${back}</div>`);
+  card.type="button"; card.setAttribute("aria-label","Flip the card");
+  const row=h("div","btns"); const n=h("button","btn no","✗ Не знаю"), y=h("button","btn yes","✓ Знаю");
+  n.type=y.type="button"; n.disabled=y.disabled=true;
+  card.onclick=()=>{ card.classList.toggle("flip"); n.disabled=y.disabled=false; };
+  n.onclick=()=>{ dont.push(v); pos++; show(); }; y.onclick=()=>{ know.push(v); pos++; show(); };
+  row.append(n,y); stage.append(card,row);
+}
+function end(){
+  $("#barfill").style.width="100%";
+  const r=h("div","result",`<p class="eyebrow">Result · ${new Date().toLocaleDateString("ru-RU")}</p><b class="big">${know.length} / ${deck.length}</b>
+    <p>${dont.length?"Повтори эти глаголы:":"Ты знаешь все глаголы! Super!"}</p>
+    ${dont.length?`<div class="miss">${dont.map(v=>`<div><span>${v[0]} – ${v[1]} – ${v[2]}</span><em>${v[3]}</em></div>`).join("")}</div>`:""}`);
+  const row=h("div","row");
+  if(dont.length){ const b=h("button","btn main","Повторить незнакомые"); b.type="button"; const d=[...dont]; b.onclick=()=>start(d); row.append(b); }
+  const b2=h("button","btn","Новые карточки"); b2.type="button"; b2.onclick=()=>start(); row.append(b2);
+  r.append(row); stage.append(r);
+}
+document.querySelectorAll("#size button").forEach(b=>b.onclick=()=>{ size=+b.dataset.n; document.querySelectorAll("#size button").forEach(x=>x.classList.toggle("on",x===b)); start(); });
+$("#tbl tbody").innerHTML=V.map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td></tr>`).join("");
+start();
+</script>
+</body>
+</html>
