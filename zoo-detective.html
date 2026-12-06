@@ -1,0 +1,333 @@
+<title>Zoo Detective</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Layout: notebook-grid page with a zoo-detective header, a real typed crossword, then six task cards.
+   Color is meaning: orange = NOW (Present Continuous: is/are + -ing); blue = USUALLY (Present Simple); green = Module 4. */
+:root{
+  --grid:#e2eee4; --paper:#fbfdf8; --ink:#263129; --muted:#66756a; --line:#cfdcd2; --soft:#f3f7f3;
+  --green:#2f8f46; --green-soft:#dff2e3;
+  --now:#ee7a12; --now-soft:#ffe9d3; --us:#2f80d6; --us-soft:#dceafb;
+  --ok:#27a55c; --ok-soft:#dcf4e5; --bad:#e2483d; --bad-soft:#fde2df;
+  --sun:#ffc83d; --sun-soft:#fff3cc; --wood:#c79a5b; --wood-dark:#8a5f2c;
+  --display:"Fredoka","Trebuchet MS",sans-serif; --body:"Andika","Verdana",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.emo{display:inline-block;vertical-align:-0.12em}
+
+header{display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:end}
+.badge{background:var(--green);border-radius:18px;padding:14px 18px;color:#fff;position:relative;overflow:hidden}
+.badge::after{content:"🔍";position:absolute;right:14px;top:6px;font-size:64px;opacity:.25;transform:rotate(-15deg)}
+.kicker{font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#d9f2df}
+h1{font:700 clamp(34px,7vw,54px)/1 var(--display);margin:4px 0 0}
+h1 small{display:block;font:500 16px var(--body);color:#e6f6e9;margin-top:6px}
+.stars{font:600 18px var(--display);background:#fff;border:3px solid var(--sun);border-radius:999px;padding:6px 16px;white-space:nowrap}
+.stars b{color:#b07d00}
+
+.part{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.phead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pnum{font:700 18px var(--display);width:36px;height:36px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;flex:none;transform:rotate(-4deg)}
+.part h2{font:600 21px var(--display);margin:0;flex:1 1 260px;text-wrap:balance}
+.task{margin:0;font-size:15px;color:var(--muted)} .task b{color:var(--ink)}
+.tip{background:var(--sun-soft);border-radius:12px;padding:9px 13px;font-size:15px;margin:0}
+.N{color:var(--now);font-weight:700} .U{color:var(--us);font-weight:700}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+/* crossword */
+.cwrap{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.cgrid{display:grid;grid-template-columns:repeat(11,var(--cs));grid-auto-rows:var(--cs);--cs:clamp(26px,6.2vw,40px);gap:0;max-width:100%}
+.cc{position:relative;border:2px solid var(--ink);margin:-1px 0 0 -1px;background:#fff}
+.cc input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:700 calc(var(--cs)*.55) var(--display);text-transform:uppercase;color:var(--ink);padding:0;caret-color:transparent}
+.cc input:focus{outline:none}
+.cc .no{position:absolute;top:0;left:2px;font:600 calc(var(--cs)*.26) var(--display);color:var(--muted);pointer-events:none;line-height:1.1}
+.cc.hl{background:var(--sun-soft)}
+.cc.cur{background:var(--sun)}
+.cc.done{background:var(--ok-soft)}
+.cc.done input{color:var(--green)}
+.clues{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.clue{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px 8px;cursor:pointer;font:600 15px var(--display);color:var(--ink);text-align:left}
+.clue .e{font-size:30px;width:38px;text-align:center}
+.clue .d{font:500 12px var(--body);color:var(--muted);display:block}
+.clue.sel{border-color:var(--sun);background:var(--sun-soft)}
+.clue.ok{border-color:var(--ok);background:var(--ok-soft)}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 15px var(--display);border:0;border-radius:10px;padding:7px 14px;cursor:pointer;background:var(--green);color:#fff}
+.btn.alt{background:#eef2f7;color:var(--ink)}
+
+/* unscramble */
+.scr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.sw{border:2px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sw.ok{border-color:var(--ok);background:var(--ok-soft)}
+.sw .mix{font:600 16px var(--display);color:var(--muted);letter-spacing:2px}
+.sw .ru{font-size:15px}
+.slots{display:flex;gap:4px;min-height:40px}
+.slots span{width:28px;height:36px;border-bottom:3px solid var(--green);font:700 22px var(--display);display:grid;place-items:center}
+.lt{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.lt button{width:36px;height:38px;font:600 19px var(--display);border:2px solid var(--green);background:var(--green-soft);color:var(--ink);border-radius:10px;cursor:pointer}
+.lt button:disabled{opacity:.2;cursor:default}
+.lt .back{width:auto;padding:0 10px;border-color:var(--line);background:#fff;font-size:15px}
+.sw.ok .lt{display:none}
+
+/* rule table */
+.tablewrap{overflow-x:auto}
+.rt{border-collapse:separate;border-spacing:6px;width:100%;min-width:560px;font-size:16px}
+.rt th{font:600 15px var(--display);text-align:left;padding:4px 8px}
+.rt td{border-radius:10px;padding:8px 10px;vertical-align:top}
+.rt td.n{background:var(--now-soft)} .rt td.u{background:var(--us-soft)}
+.rt th.n{color:var(--now)} .rt th.u{color:var(--us)}
+.rt .k{font:700 15px var(--display);color:var(--muted);white-space:nowrap}
+
+/* choice rows */
+.items{display:grid;gap:8px;counter-reset:q}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px;border-radius:12px;background:var(--soft);counter-increment:q}
+.item::before{content:counter(q);font:600 14px var(--display);color:#fff;background:var(--ink);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none}
+.item .pic{font-size:28px;line-height:1}
+.item .txt{font-size:18px;flex:1 1 240px;min-width:0}
+.gap{display:inline-block;min-width:70px;border-bottom:3px dashed var(--line);text-align:center;font-weight:700}
+.item.ok{background:var(--ok-soft)}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{font:600 15px var(--display);border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:5px 11px;cursor:pointer;text-align:left}
+.opt:hover{background:var(--sun-soft)}
+.opt.oN{border-color:var(--now)} .opt.oU{border-color:var(--us)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad);animation:shake .35s}
+.done .opt:not(.good){display:none}
+.why{width:100%;font-size:14px;color:var(--muted);padding-left:36px}
+.why:empty{display:none}
+.sig{border-radius:5px;padding:0 4px;font-weight:700}
+.sig.n{background:var(--now-soft);color:var(--now)} .sig.u{background:var(--us-soft);color:var(--us)}
+
+/* what's wrong cards */
+.wrong{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:10px}
+.wc{border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px}
+.wc.ok{border-color:var(--ok);background:var(--ok-soft)}
+.wc .top{display:flex;gap:10px;align-items:center}
+.wc .pic{font-size:40px;line-height:1;width:56px;text-align:center;background:var(--soft);border-radius:12px;padding:6px 0}
+.wc .claim{font-size:17px}
+.wc .claim s{color:var(--bad)}
+.wc .real{font-size:13px;color:var(--muted)}
+.wc .opts{flex-direction:column}
+.wc.ok .opt:not(.good){display:none}
+
+/* questions: two steps */
+.qa{display:grid;gap:10px;counter-reset:qa}
+.qrow{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px;counter-increment:qa}
+.qrow.ok{border-color:var(--ok);background:var(--ok-soft)}
+.qrow .h{font-size:17px;display:flex;gap:8px;align-items:center}
+.qrow .h::before{content:counter(qa) ".";font:600 15px var(--display);color:var(--muted)}
+.qrow .h .pic{font-size:26px}
+.qrow .ln{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.qrow .ln b{font:600 14px var(--display);color:var(--muted);min-width:64px}
+.qrow .ln[aria-disabled="true"]{opacity:.35;pointer-events:none}
+
+.final{text-align:center;font:600 20px var(--display);color:var(--ok)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (max-width:700px){
+  header{grid-template-columns:1fr}
+  .cwrap{grid-template-columns:1fr}
+  .cgrid{margin:0 auto}
+  .part{padding:14px}.why{padding-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="badge">
+      <div class="kicker">Spotlight 4 · Module 4 · Unit 7</div>
+      <h1>Zoo Detective<small>Разгадай кроссворд, найди ошибки и задай вопросы</small></h1>
+    </div>
+    <div class="stars">⭐ <b id="stars">0</b> / <span id="total">0</span></div>
+  </header>
+
+  <!-- 1 crossword -->
+  <section class="part">
+    <div class="phead"><span class="pnum">1</span><h2>Look and complete the crossword</h2></div>
+    <p class="task">Нажми на картинку справа (или на клетку) и печатай буквы. <b>→</b> — слово идёт вправо, <b>↓</b> — вниз. Правильное слово станет зелёным.</p>
+    <div class="cwrap">
+      <div class="cgrid" id="cgrid"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="clues" id="clues"></div>
+        <div class="cbtns"><button class="btn alt" id="hint">💡 Подсказать букву</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 unscramble -->
+  <section class="part">
+    <div class="phead"><span class="pnum">2</span><h2>Расшифруй слова</h2></div>
+    <p class="task">Буквы перепутались! Нажимай на буквы по порядку. Подсказка — перевод.</p>
+    <div class="scr" id="scr"></div>
+  </section>
+
+  <!-- 3 rule + am is are -->
+  <section class="part">
+    <div class="phead"><span class="pnum">3</span><h2>Шпаргалка детектива</h2></div>
+    <div class="tablewrap">
+      <table class="rt">
+        <tr><th></th><th class="n">📷 СЕЙЧАС (Look! now)</th><th class="u">📅 ОБЫЧНО (always, every day)</th></tr>
+        <tr><td class="k">✓ да</td><td class="n">The seal <b>is swimming</b>.<br>The seals <b>are swimming</b>.</td><td class="u">The seal <b>swims</b>.<br>The seals <b>swim</b>.</td></tr>
+        <tr><td class="k">✗ нет</td><td class="n">The seal <b>isn't swimming</b>.<br>The seals <b>aren't swimming</b>.</td><td class="u">The seal <b>doesn't swim</b>.<br>The seals <b>don't swim</b>.</td></tr>
+        <tr><td class="k">? вопрос</td><td class="n"><b>Is</b> the seal swimm<b>ing</b>? — Yes, it <b>is</b>.<br><b>Are</b> the seals swimm<b>ing</b>? — No, they <b>aren't</b>.</td><td class="u"><b>Does</b> the seal swim? — Yes, it <b>does</b>.<br><b>Do</b> the seals swim? — No, they <b>don't</b>.</td></tr>
+      </table>
+    </div>
+    <p class="tip">💡 Одно животное (the seal) → <b>is / does</b>. Много (the seals, они) → <b>are / do</b>. I → <b>am</b>.</p>
+    <div style="font:600 18px var(--display)">am, is или are?</div>
+    <div class="items" id="ex3"></div>
+  </section>
+
+  <!-- 4 tense choice -->
+  <section class="part">
+    <div class="phead"><span class="pnum">4</span><h2>Найди слово-подсказку и выбери</h2></div>
+    <p class="task">Сначала найди в предложении слово-подсказку: что оно значит — <b>сейчас</b> или <b>обычно</b>? Потом выбирай.</p>
+    <div class="items" id="ex4"></div>
+  </section>
+
+  <!-- 5 what's wrong -->
+  <section class="part">
+    <div class="phead"><span class="pnum">5</span><h2>Детектив, найди неправду!</h2></div>
+    <p class="task">Посмотри на картинку. Предложение неправильное — выбери, как сказать «<b>нет</b>».</p>
+    <div class="wrong" id="ex5"></div>
+  </section>
+
+  <!-- 6 questions -->
+  <section class="part">
+    <div class="phead"><span class="pnum">6</span><h2>Переспроси</h2></div>
+    <p class="task">Шаг 1: выбери вопрос. Шаг 2: выбери короткий ответ «да».</p>
+    <div class="qa" id="ex6"></div>
+  </section>
+
+  <!-- 7 dialogues -->
+  <section class="part">
+    <div class="phead"><span class="pnum">7</span><h2>Read and choose — что ответить?</h2></div>
+    <div class="items" id="ex7"></div>
+    <div class="final" id="final"></div>
+  </section>
+</div>
+
+<script>
+let stars=0,total=0;
+const $=id=>document.getElementById(id);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const shake=b=>{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad")};
+function addTotal(n=1){total+=n;$("total").textContent=total}
+function star(){stars++;$("stars").textContent=stars;if(stars===total)$("final").textContent=`🏆 Great detective! Ты собрала все ${stars} звёзд!`}
+const SEAL="<svg class='emo' viewBox='0 0 64 64' width='1em' height='1em' aria-label='seal'><path d='M10 50c4-12 10-20 20-24 2-8 8-14 16-14 8 0 12 6 12 12 0 5-3 9-8 10-4 8-10 16-24 18H14c-3 0-5-1-4-2z' fill='#7f8a99' stroke='#3a4250' stroke-width='2.5' stroke-linejoin='round'/><path d='M8 52c-3-4-4-8-2-11 3 1 6 4 8 8' fill='#6b7583' stroke='#3a4250' stroke-width='2'/><path d='M30 44c-2 5-6 8-10 9 4-6 6-9 10-9z' fill='#6b7583' stroke='#3a4250' stroke-width='2'/><circle cx='46' cy='21' r='2.6' fill='#1d232c'/><ellipse cx='56' cy='25' rx='2.6' ry='2' fill='#1d232c'/><path d='M52 28l-7 1M53 30l-6 3M57 29l6 1M57 31l5 3' stroke='#3a4250' stroke-width='1.3' stroke-linecap='round'/></svg>";
+
+/* ===== 1. crossword ===== */
+const W=[["MONKEY",0,6,"D","🐒"],["HIPPO",1,2,"A","🦛"],["GIRAFFE",1,10,"D","🦒"],["DOLPHIN",2,8,"D","🐬"],["WHALE",3,0,"A","🐋"],["LIZARD",3,3,"D","🦎"],["SEAL",4,5,"A",SEAL],["CROCODILE",7,2,"A","🐊"]];
+const R=9,C=11,cells={};
+W.forEach((w,i)=>{w.num=i+1;w.cells=[];for(let k=0;k<w[0].length;k++){const r=w[3]==="D"?w[1]+k:w[1],c=w[3]==="D"?w[2]:w[2]+k;const key=r+","+c;(cells[key]=cells[key]||{r,c,ch:w[0][k],words:[]}).words.push(i);w.cells.push(key)}});
+addTotal(W.length);
+const g=$("cgrid");
+for(let r=0;r<R;r++)for(let c=0;c<C;c++){const key=r+","+c,cell=cells[key];
+  if(!cell){g.appendChild(el("div",""));continue}
+  const d=el("div","cc");d.style.gridRow=r+1;d.style.gridColumn=c+1;
+  const start=W.find(w=>w[1]===r&&w[2]===c);if(start)d.appendChild(el("span","no",start.num));
+  const inp=el("input");inp.maxLength=1;inp.id="cw-"+r+"-"+c;inp.autocomplete="off";inp.setAttribute("autocapitalize","characters");inp.setAttribute("aria-label","клетка");
+  d.appendChild(inp);g.appendChild(d);cell.el=d;cell.inp=inp;
+  inp.addEventListener("focus",()=>{if(cur===null||!cell.words.includes(cur))select(cell.words[0],false);mark(key)});
+  inp.addEventListener("click",()=>{if(cell.words.length>1&&cur!==null&&lastKey===key){select(cell.words.find(x=>x!==cur),false);mark(key)}lastKey=key});
+  inp.addEventListener("input",()=>{inp.value=inp.value.slice(-1).toUpperCase();check();if(inp.value)move(key,1)});
+  inp.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!inp.value){e.preventDefault();move(key,-1,true)}});
+}
+let cur=null,lastKey=null;
+function select(i,focus=true){cur=i;document.querySelectorAll(".cc").forEach(x=>x.classList.remove("hl","cur"));
+  W[i].cells.forEach(k=>cells[k].el.classList.add("hl"));document.querySelectorAll(".clue").forEach((b,j)=>b.classList.toggle("sel",j===i));
+  if(focus){const k=W[i].cells.find(k=>!cells[k].inp.value)||W[i].cells[0];cells[k].inp.focus();mark(k)}}
+function mark(k){document.querySelectorAll(".cc.cur").forEach(x=>x.classList.remove("cur"));cells[k].el.classList.add("cur");lastKey=k}
+function move(k,dir,clear){if(cur===null)return;const arr=W[cur].cells,i=arr.indexOf(k)+dir;if(i<0||i>=arr.length)return;const n=cells[arr[i]];if(clear&&!n.el.classList.contains("done"))n.inp.value="";n.inp.focus();mark(arr[i])}
+function check(){W.forEach((w,i)=>{if(w.ok)return;if(w.cells.every(k=>cells[k].inp.value===cells[k].ch)){w.ok=true;w.cells.forEach(k=>{cells[k].el.classList.add("done");cells[k].inp.readOnly=true});$("clues").children[i].classList.add("ok");star()}})}
+W.forEach((w,i)=>{const b=el("button","clue",`<span class="e">${w[4]}</span><span>${w.num} ${w[3]==="A"?"→":"↓"}<span class="d">${w[0].length} букв</span></span>`);b.onclick=()=>select(i);$("clues").appendChild(b)});
+$("hint").onclick=()=>{const i=cur!==null&&!W[cur].ok?cur:W.findIndex(w=>!w.ok);if(i<0)return;select(i,false);
+  const k=W[i].cells.find(k=>cells[k].inp.value!==cells[k].ch);if(!k)return;cells[k].inp.value=cells[k].ch;check();cells[k].inp.focus();mark(k)};
+
+/* ===== 2. unscramble ===== */
+[["ozo","zoo","зоопарк"],["lase","seal","тюлень"],["onykme","monkey","обезьяна"],["lyza","lazy","ленивый"],["opiph","hippo","бегемот"],["alweh","whale","кит"],["melutinch","lunchtime","время обеда"],["dalzir","lizard","ящерица"]]
+.forEach(([mix,w,ru])=>{addTotal();
+  const box=el("div","sw",`<span class="mix">${mix}</span><span class="ru">${ru}</span>`);
+  const sl=el("div","slots");[...w].forEach(()=>sl.appendChild(el("span")));
+  const lt=el("div","lt");const typed=[];
+  shuffle([...w]).forEach(ch=>{const b=el("button","",ch);b.onclick=()=>{if(typed.length>=w.length)return;b.disabled=true;typed.push(b);sl.children[typed.length-1].textContent=ch;
+    if(typed.length===w.length){if(typed.map(x=>x.textContent).join("")===w){box.classList.add("ok");star()}else{sl.style.animation="shake .35s";setTimeout(()=>sl.style.animation="",400)}}};lt.appendChild(b)});
+  const back=el("button","back","⌫");back.onclick=()=>{const b=typed.pop();if(b){b.disabled=false;sl.children[typed.length].textContent=""}};lt.appendChild(back);
+  box.append(sl,lt);$("scr").appendChild(box)});
+
+/* ===== choice helper ===== */
+function choice(cont,{text,options,answer,cls,why,pic}){
+  addTotal();
+  const it=el("div","item");if(pic)it.appendChild(el("span","pic",pic));
+  const txt=el("span","txt",text.replace("___",'<span class="gap">&nbsp;</span>'));
+  const o=el("div","opts"),w=el("div","why");
+  options.forEach((v,i)=>{const b=el("button","opt"+(cls?" "+cls[i]:""),v);
+    b.onclick=()=>{if(it.classList.contains("ok"))return;
+      if(v===answer){b.classList.add("good");it.classList.add("ok","done");const gp=txt.querySelector(".gap");if(gp)gp.textContent=v;if(why)w.textContent="✔ "+why;star()}
+      else shake(b)};o.appendChild(b)});
+  it.append(txt,o,w);cont.appendChild(it);
+}
+
+/* ===== 3. am is are ===== */
+[["🦒","The giraffes ___ eating leaves.","are","giraffes — их много → are"],["🙋","I ___ watching the dolphins.","am","I → am"],
+ ["🐊","The crocodile ___ crying.","is","одно животное → is"],["👫","We ___ having fun at the zoo.","are","we → are"],
+ ["🦛","The baby hippo ___ running.","is","одно животное → is"],["🐒","The monkeys ___ laughing at us.","are","monkeys — их много → are"]]
+.forEach(([p,t,a,w])=>choice($("ex3"),{pic:p,text:t,options:["am","is","are"],answer:a,why:w}));
+
+/* ===== 4. tense ===== */
+const S=(w,k)=>`<span class="sig ${k}">${w}</span>`;
+[["🦒","Look! The giraffe ___ leaves.",["eats","is eating"],"is eating","Look! → сейчас"],
+ [SEAL,"The seals ___ at lunchtime every day.",["clap","are clapping"],"clap","every day → обычно"],
+ ["🦛","Be quiet! The baby hippo ___ .",["sleeps","is sleeping"],"is sleeping","Be quiet! (Тише!) → малыш спит прямо сейчас"],
+ ["🐬","Dolphins often ___ with a ball.",["play","are playing"],"play","often (часто) → обычно"],
+ ["🐒","Right now the monkeys ___ bananas.",["eat","are eating"],"are eating","right now → сейчас"],
+ ["🐊","The crocodile ___ in the river on Sundays.",["swims","is swimming"],"swims","on Sundays (по воскресеньям) → обычно"],
+ ["🦁","Where is Tom? He ___ the lions at the moment.",["watches","is watching"],"is watching","at the moment → сейчас"],
+ ["🦎","Lizards never ___ in the rain.",["sit","are sitting"],"sit","never → обычно (никогда)"],
+ ["🦜","Listen! The parrot ___ .",["talks","is talking"],"is talking","Listen! → сейчас"],
+ ["👨‍👩‍👧","We ___ to the zoo twice a month.",["go","are going"],"go","twice a month (два раза в месяц) → обычно"],
+ ["🐋","Can you see the whale? It ___ out of the water!",["jumps","is jumping"],"is jumping","Can you see…? (Видишь?) → прямо сейчас"],
+ ["🐱","My cat ___ fish once a week.",["eats","is eating"],"eats","once a week → обычно"]]
+.forEach(([p,t,o,a,w])=>choice($("ex4"),{pic:p,text:t,options:shuffle(o),answer:a,why:w}));
+
+
+/* ===== 5. what's wrong ===== */
+[["🦒","The tall giraffe is swimming in the sea.","жираф ест листья, а не плавает",["The giraffe isn't swimming in the sea.","The giraffe doesn't swimming in the sea.","The giraffe not swimming in the sea."]],
+ ["🦎","The lizard usually claps.","ящерицы не хлопают — так делают тюлени",["The lizard doesn't clap.","The lizard isn't clap.","The lizard don't clap."]],
+ ["🐬","The clever dolphins are learning to run.","дельфины не бегают, они плавают",["The dolphins aren't learning to run.","The dolphins isn't learning to run.","The dolphins don't learning to run."]],
+ ["🐋","Big whales eat from trees.","киты живут в море",["Whales don't eat from trees.","Whales doesn't eat from trees.","Whales aren't eat from trees."]],
+ [SEAL,"Look! The little seal is laughing at us.","тюлень хлопает, а не смеётся",["The seal isn't laughing at us.","The seal doesn't laughing at us.","The seal aren't laughing at us."]],
+ ["🦛","The hippo always sits in the sun.","бегемот любит воду",["The hippo doesn't sit in the sun.","The hippo isn't sit in the sun.","The hippo don't sit in the sun."]]]
+.forEach(([p,claim,real,opts])=>{addTotal();
+  const c=el("div","wc",`<div class="top"><span class="pic">${p}</span><div><div class="claim">❌ <s>${claim}</s></div><div class="real">Подсказка: ${real}</div></div></div>`);
+  const o=el("div","opts");shuffle(opts).forEach(v=>{const b=el("button","opt",v);b.onclick=()=>{if(c.classList.contains("ok"))return;if(v===opts[0]){b.classList.add("good");c.classList.add("ok");star()}else shake(b)};o.appendChild(b)});
+  c.appendChild(o);$("ex5").appendChild(c)});
+
+/* ===== 6. ask ===== */
+[["🦛","The baby hippo is learning to run.","Is the baby hippo learning to run?","Does the baby hippo learning to run?","Yes, it is.","Yes, it does."],
+ [SEAL,"The seals always clap at lunchtime.","Do the seals always clap at lunchtime?","Are the seals always clap at lunchtime?","Yes, they do.","Yes, they are."],
+ ["🦒","The giraffes usually eat from trees.","Do the giraffes usually eat from trees?","Are the giraffes usually eat from trees?","Yes, they do.","Yes, they are."],
+ ["🐬","The dolphin is swimming now.","Is the dolphin swimming now?","Does the dolphin swimming now?","Yes, it is.","Yes, it does."],
+ ["🐒","The monkey eats bananas every day.","Does the monkey eat bananas every day?","Is the monkey eat bananas every day?","Yes, it does.","Yes, it is."],
+ ["🐊","The crocodiles are sleeping.","Are the crocodiles sleeping?","Do the crocodiles sleeping?","Yes, they are.","Yes, they do."]]
+.forEach(([p,s,q1,q2,a1,a2])=>{addTotal(2);
+  const r=el("div","qrow",`<div class="h"><span class="pic">${p}</span>${s}</div>`);
+  const l1=el("div","ln","<b>Вопрос:</b>"),l2=el("div","ln","<b>Ответ:</b>");l2.setAttribute("aria-disabled","true");
+  shuffle([q1,q2]).forEach(v=>{const b=el("button","opt",v);b.onclick=()=>{if(l1.classList.contains("done"))return;if(v===q1){b.classList.add("good");l1.classList.add("done");l2.setAttribute("aria-disabled","false");star()}else shake(b)};l1.appendChild(b)});
+  shuffle([a1,a2]).forEach(v=>{const b=el("button","opt",v);b.onclick=()=>{if(l2.classList.contains("done"))return;if(v===a1){b.classList.add("good");l2.classList.add("done");r.classList.add("ok");star()}else shake(b)};l2.appendChild(b)});
+  r.append(l1,l2);$("ex6").appendChild(r)});
+
+/* ===== 7. dialogues ===== */
+[["🐒","A: The monkey is jumping! — B: ___",["Yes, it loves trees!","Yes, it does."],"Yes, it loves trees!","Отвечаем по смыслу: «Да, она любит деревья!»"],
+ ["🙋","A: Are you looking at the whale? — B: ___",["Yes, I am.","Yes, I do."],"Yes, I am.","Are you…? → Yes, I am."],
+ ["🦒","A: What's the giraffe doing? — B: ___",["It eats leaves.","It's eating leaves."],"It's eating leaves.","What's … doing? → сейчас: is eating"],
+ ["🎬","A: Do you always go to the zoo on Sundays? — B: ___",["Not every Sunday.","I'm going to the zoo on Sundays."],"Not every Sunday.","Do you always…? → обычно"],
+ ["🐬","A: Do dolphins eat fish? — B: ___",["Yes, they do.","Yes, they are."],"Yes, they do.","Do…? → Yes, they do."]]
+.forEach(([p,t,o,a,w])=>choice($("ex7"),{pic:p,text:t,options:shuffle(o),answer:a,why:w}));
+</script>
