@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Winning Goal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: an ice rink. Arena scoreboard on top (YOU vs MISTAKES), the blog text on "ice" cards with rink lines, a bottom sheet with 4 tense buttons. Each tense keeps one colour everywhere */
+:root{
+  --ice:#eaf4fb; --ice2:#dcecf7; --paper:#ffffff; --ink:#0f1b2d; --muted:#5a6b80; --line:#c9dbea;
+  --rink:#2b6fd6; --red:#e63946; --led:#ffcf33;
+  --ps:#3a86ff; --ps-s:#dbe8ff; --pc:#14b8a6; --pc-s:#d2f5f0; --pa:#ff8c1a; --pa-s:#ffe6cc; --pac:#9b5de5; --pac-s:#ece0fb;
+  --ok:#0e9f62; --bad:#e23b3b; --bad-s:#ffe1e1;
+  --display:"Russo One","Nunito",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--ice);background-image:linear-gradient(90deg,transparent calc(50% - 2px),rgba(230,57,70,.18) calc(50% - 2px),rgba(230,57,70,.18) calc(50% + 2px),transparent calc(50% + 2px)),radial-gradient(circle at 50% 340px,transparent 118px,rgba(43,111,214,.14) 119px,rgba(43,111,214,.14) 123px,transparent 124px);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;font-weight:700}
+.wrap{max-width:820px;margin:0 auto;padding-block:22px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink)}
+
+/* scoreboard hero */
+.board{background:var(--ink);color:#fff;border-radius:20px;border:3px solid #000;box-shadow:0 8px 0 #000;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.board .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.board .kick{font-family:var(--display);font-size:12px;letter-spacing:.12em;color:var(--led);text-transform:uppercase}
+.board .live{font-family:var(--display);font-size:12px;background:var(--red);border-radius:6px;padding:2px 8px}
+.board h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(32px,8vw,54px);line-height:1;letter-spacing:.01em}
+.board h1 span{color:var(--led)}
+.board p{margin:0;color:#c7d3e3;max-width:56ch}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:#07101c;border:2px solid #24364f;border-radius:14px;padding:10px 14px}
+.team{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.team b{font-family:var(--display);font-weight:400;font-size:13px;letter-spacing:.06em;color:#9fb3cc;text-align:center}
+.led{font-family:var(--display);font-size:clamp(34px,9vw,52px);line-height:1;color:var(--led);text-shadow:0 0 12px rgba(255,207,51,.55);font-variant-numeric:tabular-nums}
+.led.red{color:#ff6b6b;text-shadow:0 0 12px rgba(255,107,107,.5)}
+.score .colon{font-family:var(--display);font-size:34px;color:#5d7392}
+.period{font-family:var(--display);font-size:12px;color:#9fb3cc;text-align:center;grid-column:1/-1}
+.rubtn{font:inherit;font-family:var(--display);font-size:12px;line-height:1;border:2px solid var(--ink);border-radius:6px;padding:4px 7px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.rubtn[aria-expanded="true"]{background:var(--led)}
+.rubtn.demo{cursor:default;box-shadow:none}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--rink);outline-offset:2px}
+
+/* cheat sheet */
+details.cheat{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);overflow:hidden}
+details.cheat summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;font-family:var(--display);font-weight:400;font-size:18px;background:#f6fbff}
+details.cheat summary::-webkit-details-marker{display:none}
+details.cheat summary::after{content:"свернуть";margin-left:auto;font-family:var(--body);font-size:13px;font-weight:800;border:2px solid var(--ink);border-radius:999px;padding:0 10px;background:#fff}
+details.cheat:not([open]) summary::after{content:"показать"}
+.tenses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px 16px;border-top:2px solid var(--ink)}
+.tc{border:2.5px solid var(--c);border-radius:14px;overflow:hidden;background:var(--cs);display:flex;flex-direction:column}
+.tc h4{margin:0;background:var(--c);color:#fff;padding:5px 10px;font-family:var(--display);font-weight:400;font-size:16px;display:flex;justify-content:space-between;gap:6px}
+.tc h4 small{font-family:var(--body);font-weight:800;font-size:12px;opacity:.95}
+.tc div{padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.tc .f{font-weight:900}
+.tc .m{color:var(--muted);font-size:14px}
+.tc .ex{font-style:italic}
+.tc .ex b{font-style:normal;background:#fff;border-radius:4px;padding:0 3px}
+.tipbar{grid-column:1/-1;border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;font-size:15px;background:#fff}
+.words{display:flex;flex-wrap:wrap;gap:6px;padding:14px 16px 16px;border-top:2px solid var(--ink)}
+.words span{font-size:15px;border:1.5px solid var(--ink);border-radius:8px;padding:1px 9px;background:#f6fbff}
+.words b{font-weight:900}
+
+/* blog */
+.post{overflow:hidden}
+.post-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2.5px solid var(--ink);background:linear-gradient(90deg,#f6fbff,#fff)}
+.post-head .no{flex:none;width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:20px;border:2.5px solid var(--ink)}
+.post-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.2;flex:1;min-width:0}
+.post-head h2 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;color:var(--muted)}
+.post-head .cnt{flex:none;font-family:var(--display);font-size:12px;border:2px solid var(--ink);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.post-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.post-body p{margin:0;line-height:2.25;max-width:70ch}
+.rutxt{font-size:15px;color:#4b2a87;background:var(--pac-s);border-radius:10px;padding:8px 12px;line-height:1.55}
+.gap{font:inherit;font-weight:800;font-size:16px;color:var(--ink);background:#fff8d6;border:2px dashed var(--ink);border-radius:8px;padding:1px 8px;cursor:pointer;line-height:1.5;display:inline-flex;align-items:center;gap:4px;vertical-align:baseline}
+.gap .v{color:var(--muted);font-weight:800}
+.gap .car{font-size:11px}
+.gap:hover{background:var(--led)}
+.gap.active{outline:3px solid var(--rink);outline-offset:2px;background:var(--led)}
+.gap.done{border-style:solid;border-color:var(--c);background:var(--cs);cursor:default}
+.gap.done .v{display:none}
+.gap.done .ok{font-size:12px;color:var(--c)}
+.gap.miss{box-shadow:inset 0 -3px 0 var(--bad)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* bottom sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-top:3px solid var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(15,27,45,.25);padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));transform:translateY(110%);transition:transform .22s ease}
+.sheet.open{transform:none}
+.sheet-in{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.sheet .ctx{font-size:16px;line-height:1.55;background:#f6fbff;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.sheet .ctx mark{background:var(--led);border-radius:4px;padding:0 4px;font-weight:900}
+.sheet .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet .row b{font-family:var(--display);font-weight:400;font-size:15px}
+.sheet .close{font:inherit;font-weight:900;border:2px solid var(--ink);border-radius:999px;background:#fff;padding:0 12px;cursor:pointer}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ch{font:inherit;text-align:left;cursor:pointer;border:2.5px solid var(--c);background:var(--cs);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:0;box-shadow:0 3px 0 var(--c);color:var(--ink)}
+.ch .w{font-weight:900;font-size:18px;line-height:1.25}
+.ch .t{font-family:var(--display);font-size:11px;color:var(--c);letter-spacing:.04em}
+.ch:hover:not(:disabled){transform:translateY(-1px)}
+.ch:disabled{opacity:.45;cursor:default;text-decoration:line-through;border-color:var(--bad);box-shadow:none;background:var(--bad-s)}
+.sheet .why{font-size:14px;color:var(--bad);min-height:1.4em}
+
+/* result */
+.final{padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--ink);color:#fff;border-color:#000}
+.final h2{margin:0;font-family:var(--display);font-weight:400;font-size:28px;color:var(--led)}
+.final .rows{display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-variant-numeric:tabular-nums}
+.final .btn{align-self:flex-start}
+.btn{font:inherit;font-family:var(--display);font-weight:400;font-size:15px;border:2px solid var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer;box-shadow:0 3px 0 var(--ink);color:var(--ink);background:#fff;white-space:nowrap}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:#fff;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar-in{max-width:820px;margin:0 auto;display:flex;gap:12px;align-items:center;font-family:var(--display);font-size:13px}
+.rail{flex:1;height:12px;border-radius:999px;background:#24364f;position:relative;overflow:visible}
+.rail i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,var(--ps),var(--pc),var(--pa),var(--pac));transition:width .3s}
+.rail .puck{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#000;border:2px solid #fff;transform:translate(-50%,-50%);left:0;transition:left .3s}
+.nextbtn{font:inherit;font-family:var(--display);font-size:13px;background:var(--led);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--led);color:var(--ink);border:2px solid var(--ink);font-family:var(--display);font-size:16px;border-radius:10px;padding:7px 14px;z-index:30;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+.toast.show{opacity:1}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+@media (max-width:560px){.tenses{grid-template-columns:1fr}.post-body{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* one story */
+.story{overflow:hidden}
+.story-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2.5px solid var(--ink);background:#f6fbff}
+.story-head .ava{flex:none;width:44px;height:44px;border-radius:50%;background:var(--rink);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:20px;border:2.5px solid var(--ink)}
+.story-head div{flex:1;min-width:0;display:flex;flex-direction:column}
+.story-head b{font-family:var(--display);font-weight:400;font-size:19px}
+.story-head small{color:var(--muted);font-size:13px}
+.story-head .cnt{flex:none;font-family:var(--display);font-size:12px;border:2px solid var(--ink);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.story-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.story-body p{margin:0;line-height:2.3;max-width:70ch}
+.pic{margin:0;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 4px 0 var(--ink);max-width:100%}
+.pic svg{display:block;width:100%;height:auto}
+.wd{white-space:nowrap}
+.tr{font:inherit;font-family:var(--display);font-size:10px;line-height:1;vertical-align:super;margin-left:2px;border:1.5px solid var(--pac);color:var(--pac);background:#fff;border-radius:5px;padding:2px 4px;cursor:pointer}
+.tr[aria-expanded="true"]{background:var(--pac);color:#fff}
+.tr.demo{cursor:default;vertical-align:baseline}
+.trx{white-space:normal;font-size:14px;font-weight:800;color:#4b2a87;background:var(--pac-s);border-radius:6px;padding:0 6px;margin-left:3px}
+.vru{font-family:var(--body);font-weight:800;color:var(--pac);font-size:14px}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="board">
+    <div class="top"><span class="kick">Grade 7 · 4 tenses · Hockey story</span><span class="live">● LIVE</span></div>
+    <h1>The Winning <span>Goal</span></h1>
+    <p>Прочитай историю Дэнни и поставь глаголы в нужное время. Нажми на пропуск <span class="gap" style="cursor:default"><span class="v">(play)</span><span class="car">▾</span></span> и выбери форму. Незнакомое слово? Нажми <span class="tr demo">ru</span> рядом с ним.</p>
+    <div class="score" aria-live="polite">
+      <div class="team"><b>YOU</b><span class="led" id="sYou">0</span></div>
+      <span class="colon">:</span>
+      <div class="team"><b>MISTAKES</b><span class="led red" id="sMis">0</span></div>
+      <span class="period" id="period"></span>
+    </div>
+  </header>
+
+  <details class="cheat" open>
+    <summary>📋 Шпаргалка: 4 времени</summary>
+    <div class="tenses">
+      <div class="tc" style="--c:var(--ps);--cs:var(--ps-s)"><h4>Present Simple <small>всегда, обычно</small></h4><div>
+        <span class="f">I play · he play<u>s</u> · I don't play · Do you play?</span>
+        <span class="m">every day, usually, always, often, four times a week</span>
+        <span class="ex">I <b>play</b> hockey every day.</span></div></div>
+      <div class="tc" style="--c:var(--pc);--cs:var(--pc-s)"><h4>Present Continuous <small>прямо сейчас</small></h4><div>
+        <span class="f">am / is / are + -ing</span>
+        <span class="m">now, right now, at the moment, Look!, Listen!</span>
+        <span class="ex">Look! He <b>is skating</b>.</span></div></div>
+      <div class="tc" style="--c:var(--pa);--cs:var(--pa-s)"><h4>Past Simple <small>случилось в прошлом</small></h4><div>
+        <span class="f">played · went · I didn't play · Did you play?</span>
+        <span class="m">yesterday, last Saturday, ago, then, suddenly</span>
+        <span class="ex">We <b>won</b> the match.</span></div></div>
+      <div class="tc" style="--c:var(--pac);--cs:var(--pac-s)"><h4>Past Continuous <small>длилось в прошлом</small></h4><div>
+        <span class="f">was / were + -ing</span>
+        <span class="m">at 6 o'clock yesterday, at that moment, while</span>
+        <span class="ex">I <b>was skating</b> when he hit me.</span></div></div>
+      <div class="tipbar">⚡ <b>Длинное + короткое:</b> I <b style="color:var(--pac)">was skating</b> (длилось) when a player <b style="color:var(--pa)">hit</b> me (случилось). · <b>Сейчас или всегда?</b> now → <b style="color:var(--pc)">am sitting</b>, every day → <b style="color:var(--ps)">play</b>.</div>
+    </div>
+  </details>
+
+  <article class="card story">
+    <div class="story-head"><span class="ava">D</span><div><b>Danny's blog</b><small>@danny13_icewolves · 🏒 Kazan</small></div><span class="cnt" id="cnt">0 / 0</span></div>
+    <div class="story-body" id="story"></div>
+  </article>
+
+  <section class="card final" id="final" hidden></section>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetTitle">
+  <div class="sheet-in">
+    <div class="row"><b id="sheetTitle">Выбери форму</b><button type="button" class="close" id="sheetClose" aria-label="Закрыть">✕</button></div>
+    <div class="ctx" id="ctx"></div>
+    <div class="choices" id="choices"></div>
+    <div class="why" id="why"></div>
+  </div>
+</div>
+
+<div class="bar"><div class="bar-in"><span id="barTxt">0 / 0</span><div class="rail"><i id="fill"></i><span class="puck" id="puck"></span></div><button type="button" class="nextbtn" id="nextGap">Следующий ▶</button></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+const T=[["Present Simple","var(--ps)","var(--ps-s)"],["Present Continuous","var(--pc)","var(--pc-s)"],["Past Simple","var(--pa)","var(--pa-s)"],["Past Continuous","var(--pac)","var(--pac-s)"]];
+
+/* ---------- pictures (inline SVG) ---------- */
+const PIC={
+player:`<svg viewBox="0 0 600 250" role="img" aria-label="Мальчик-хоккеист на льду с клюшкой и шайбой">
+ <rect width="600" height="250" fill="#eaf4fb"/><rect y="150" width="600" height="100" fill="#f7fbff"/>
+ <rect y="140" width="600" height="14" fill="#fff" stroke="#0f1b2d" stroke-width="3"/><rect y="146" width="600" height="4" fill="#e63946"/>
+ <path d="M0 210 H600" stroke="#2b6fd6" stroke-width="5" opacity=".35"/><circle cx="470" cy="215" r="36" fill="none" stroke="#e63946" stroke-width="4" opacity=".45"/>
+ <g transform="translate(250 30)">
+  <path d="M30 120 L18 190 L36 192 L50 130 Z" fill="#0f1b2d"/><path d="M70 120 L86 188 L104 186 L90 122 Z" fill="#0f1b2d"/>
+  <path d="M10 196 h40 M80 192 h40" stroke="#9fb3cc" stroke-width="6" stroke-linecap="round"/>
+  <path d="M14 58 Q60 40 106 58 L98 128 Q60 138 22 128 Z" fill="#2b6fd6" stroke="#0f1b2d" stroke-width="4"/>
+  <text x="60" y="104" text-anchor="middle" font-family="Russo One,sans-serif" font-size="30" fill="#fff">13</text>
+  <path d="M14 62 L-6 104 L8 110 L28 74" fill="#2b6fd6" stroke="#0f1b2d" stroke-width="4"/>
+  <path d="M106 62 L132 96 L120 106 L96 78" fill="#2b6fd6" stroke="#0f1b2d" stroke-width="4"/>
+  <circle cx="60" cy="30" r="26" fill="#f6d2b4" stroke="#0f1b2d" stroke-width="4"/>
+  <path d="M33 28 Q34 0 60 0 Q86 0 87 28 Z" fill="#ffcf33" stroke="#0f1b2d" stroke-width="4"/>
+  <path d="M38 30 h44" stroke="#0f1b2d" stroke-width="3"/><path d="M40 34 v14 M80 34 v14 M40 48 h40" stroke="#9fb3cc" stroke-width="3" fill="none"/>
+  <circle cx="51" cy="38" r="3" fill="#0f1b2d"/><circle cx="69" cy="38" r="3" fill="#0f1b2d"/><path d="M52 47 q8 5 16 0" stroke="#0f1b2d" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M126 100 L170 196 L214 196" stroke="#7a4a2a" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ <ellipse cx="490" cy="200" rx="18" ry="6" fill="#0f1b2d"/><path d="M440 196 h28 M446 204 h20" stroke="#9fb3cc" stroke-width="3" stroke-linecap="round"/>
+ <text x="40" y="60" font-family="Russo One,sans-serif" font-size="22" fill="#0f1b2d">ICE WOLVES</text><text x="40" y="86" font-family="Nunito,sans-serif" font-weight="800" font-size="15" fill="#5a6b80">training · 4 times a week</text>
+</svg>`,
+arena:`<svg viewBox="0 0 600 250" role="img" aria-label="Ледовая арена, идёт снег, болельщики машут флагами">
+ <rect width="600" height="250" fill="#1d2f4a"/>
+ ${Array.from({length:40},(_,i)=>`<circle cx="${(i*67)%600}" cy="${(i*41)%110}" r="${2+(i%3)}" fill="#fff" opacity=".85"/>`).join("")}
+ <path d="M60 120 Q300 40 540 120 V250 H60 Z" fill="#cfe3f5" stroke="#0f1b2d" stroke-width="4"/>
+ <text x="300" y="108" text-anchor="middle" font-family="Russo One,sans-serif" font-size="22" fill="#0f1b2d">ICE ARENA</text>
+ <rect x="90" y="130" width="420" height="120" fill="#24364f"/>
+ ${[0,1,2].map(r=>Array.from({length:12},(_,i)=>{const x=110+i*34+(r%2)*14,y=160+r*30;const c=["#ffcf33","#e63946","#3a86ff","#14b8a6","#ff8c1a","#9b5de5"][(i+r)%6];return `<circle cx="${x}" cy="${y}" r="10" fill="#f6d2b4"/><rect x="${x-11}" y="${y+9}" width="22" height="14" rx="6" fill="${c}"/>`}).join("")).join("")}
+ ${[150,250,380,460].map((x,i)=>`<path d="M${x} 150 V118" stroke="#fff" stroke-width="3"/><path d="M${x} 118 h26 l-6 8 6 8 h-26 z" fill="${i%2?"#2b6fd6":"#e63946"}"/>`).join("")}
+ <text x="300" y="240" text-anchor="middle" font-family="Russo One,sans-serif" font-size="16" fill="#ffcf33">GO, WOLVES, GO!</text>
+</svg>`,
+fall:`<svg viewBox="0 0 600 250" role="img" aria-label="Игрок упал на лёд, рядом большой соперник">
+ <rect width="600" height="250" fill="#f7fbff"/><path d="M0 170 H600" stroke="#2b6fd6" stroke-width="5" opacity=".3"/>
+ <g transform="translate(330 40)">
+  <path d="M30 110 L22 180 L40 182 L52 118 Z" fill="#0f1b2d"/><path d="M70 110 L84 180 L102 178 L88 112 Z" fill="#0f1b2d"/>
+  <path d="M0 50 Q55 26 110 50 L104 120 Q55 132 6 120 Z" fill="#e63946" stroke="#0f1b2d" stroke-width="4"/>
+  <circle cx="55" cy="22" r="26" fill="#eec39c" stroke="#0f1b2d" stroke-width="4"/><path d="M28 20 Q30 -8 55 -8 Q80 -8 82 20 Z" fill="#0f1b2d"/>
+  <path d="M44 30 l6 -3 M66 27 l6 3" stroke="#0f1b2d" stroke-width="3"/><path d="M46 40 q9 -5 18 0" stroke="#0f1b2d" stroke-width="3" fill="none"/>
+ </g>
+ <g transform="translate(120 150) rotate(-12)">
+  <rect x="0" y="0" width="110" height="44" rx="18" fill="#2b6fd6" stroke="#0f1b2d" stroke-width="4"/>
+  <text x="56" y="31" text-anchor="middle" font-family="Russo One,sans-serif" font-size="22" fill="#fff">13</text>
+  <circle cx="-22" cy="18" r="22" fill="#f6d2b4" stroke="#0f1b2d" stroke-width="4"/><path d="M-44 14 Q-42 -6 -22 -6 Q-2 -6 0 14 Z" fill="#ffcf33" stroke="#0f1b2d" stroke-width="3"/>
+  <path d="M-30 22 l6 4 M-18 22 l6 4" stroke="#0f1b2d" stroke-width="3"/>
+  <path d="M110 10 L170 -4 M110 34 L170 40" stroke="#0f1b2d" stroke-width="12" stroke-linecap="round"/>
+ </g>
+ <text x="210" y="70" font-family="Russo One,sans-serif" font-size="30" fill="#e63946">BANG!</text>
+ <path d="M190 90 l16 10 M200 76 l18 4 M196 106 l12 14" stroke="#e63946" stroke-width="4" stroke-linecap="round"/>
+ <text x="40" y="230" font-family="Nunito,sans-serif" font-weight="900" font-size="18" fill="#0f1b2d">“Get up, Danny!”</text>
+</svg>`,
+goal:`<svg viewBox="0 0 600 250" role="img" aria-label="Шайба летит в ворота, горит табло GOAL">
+ <rect width="600" height="250" fill="#0f1b2d"/>
+ <rect x="170" y="14" width="260" height="58" rx="10" fill="#07101c" stroke="#24364f" stroke-width="3"/>
+ <text x="300" y="56" text-anchor="middle" font-family="Russo One,sans-serif" font-size="34" fill="#ffcf33">WOLVES 3 : 2</text>
+ <rect y="190" width="600" height="60" fill="#eaf4fb"/>
+ <g transform="translate(360 96)">
+  <path d="M0 96 V0 H170 V96" fill="none" stroke="#e63946" stroke-width="9"/>
+  ${Array.from({length:8},(_,i)=>`<path d="M${10+i*21} 4 V96" stroke="#fff" stroke-width="1.5" opacity=".7"/>`).join("")}
+  ${Array.from({length:4},(_,i)=>`<path d="M4 ${14+i*22} H166" stroke="#fff" stroke-width="1.5" opacity=".7"/>`).join("")}
+ </g>
+ <ellipse cx="455" cy="150" rx="16" ry="7" fill="#000" stroke="#fff" stroke-width="2"/>
+ <path d="M150 200 Q300 150 430 152" stroke="#ffcf33" stroke-width="4" stroke-dasharray="10 9" fill="none"/>
+ <text x="120" y="150" font-family="Russo One,sans-serif" font-size="56" fill="#ffcf33" transform="rotate(-8 120 150)">GOAL!</text>
+ ${[[60,40],[540,40],[90,110],[520,200]].map(([x,y])=>`<path d="M${x} ${y} l6 14 14 2 -10 10 3 14 -13 -7 -13 7 3 -14 -10 -10 14 -2z" fill="#ffcf33"/>`).join("")}
+</svg>`,
+cup:`<svg viewBox="0 0 600 260" role="img" aria-label="Фото: команда держит кубок и улыбается">
+ <rect width="600" height="260" fill="#dcecf7"/>
+ <g transform="translate(150 16) rotate(-3)">
+  <rect width="300" height="228" fill="#fff" stroke="#0f1b2d" stroke-width="3"/>
+  <rect x="14" y="14" width="272" height="170" fill="#bfe0f7"/>
+  ${[[60,"#2b6fd6","#f6d2b4"],[150,"#2b6fd6","#eec39c"],[240,"#2b6fd6","#f8d8bf"]].map(([x,c,sk])=>`<rect x="${x-30}" y="104" width="60" height="80" rx="20" fill="${c}"/><circle cx="${x}" cy="84" r="24" fill="${sk}" stroke="#0f1b2d" stroke-width="3"/><path d="M${x-10} 90 q10 9 20 0" stroke="#0f1b2d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="${x-8}" cy="80" r="2.6" fill="#0f1b2d"/><circle cx="${x+8}" cy="80" r="2.6" fill="#0f1b2d"/>`).join("")}
+  <path d="M126 70 h48 v18 q0 26 -24 30 q-24 -4 -24 -30 z" fill="#ffcf33" stroke="#0f1b2d" stroke-width="3"/>
+  <path d="M126 76 q-16 0 -14 14 q2 10 14 10 M174 76 q16 0 14 14 q-2 10 -14 10" stroke="#0f1b2d" stroke-width="3" fill="none"/>
+  <rect x="140" y="118" width="20" height="14" fill="#ffcf33" stroke="#0f1b2d" stroke-width="3"/><rect x="130" y="132" width="40" height="10" fill="#7a4a2a" stroke="#0f1b2d" stroke-width="3"/>
+  <text x="150" y="212" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="17" fill="#0f1b2d">Ice Wolves · Champions! 🏆</text>
+ </g>
+</svg>`
+};
+
+/* ---------- one story. [[word|перевод]] = clickable RU, {hint=ru|PS;PC;PastS;PastC|answer} = gap, @pic = picture ---------- */
+const STORY=[
+ "@player",
+ "Hi! My name is Danny and I am thirteen. I {live=жить|live;am living;lived;was living|0} in Kazan with my mum, dad and little sister. I {love=любить|love;am loving;loved;was loving|0} hockey more than anything! I {play=играть|play;am playing;played;was playing|0} for my school [[team|команда]], the Ice Wolves. We {train=тренироваться|train;are training;trained;were training|0} four times a week. Our [[coach|тренер]], Mr Petrov, {shout=кричать|shouts;is shouting;shouted;was shouting|0} a lot, but he is very [[kind|добрый]]. My little sister {not / like=не нравиться|doesn't like;isn't liking;didn't like;wasn't liking|0} hockey. She thinks it's [[boring|скучный]].",
+ "Right now I {sit=сидеть|sit;am sitting;sat;was sitting|1} in the [[changing room|раздевалка]] and I {write=писать|write;am writing;wrote;was writing|1} this blog on my phone. My friends {tie=завязывать|tie;are tying;tied;were tying|1} their [[skates|коньки]]. But first I want to tell you about last Saturday!",
+ "@arena",
+ "Last Saturday we {have=иметь (матч)|have;are having;had;were having|2} the most [[important|важный]] match of the year. It {snow=идти (о снеге)|snows;is snowing;snowed;was snowing|3} outside when we {arrive=приезжать|arrive;are arriving;arrived;were arriving|2} at the [[ice arena|ледовая арена]]. When we went inside, the [[fans|болельщики]] {sing=петь|sing;are singing;sang;were singing|3} and our parents {wave=махать|wave;are waving;waved;were waving|3} [[flags|флаги]].",
+ "The match {start=начинаться|starts;is starting;started;was starting|2} at six o'clock. In the first [[period|период (часть матча)]], the other team {score=забивать|score;are scoring;scored;were scoring|2} two [[goals|голы]]. We {feel=чувствовать|feel;are feeling;felt;were feeling|2} [[terrible|ужасно]].",
+ "@fall",
+ "In the second period, I {skate=ехать на коньках|skate;am skating;skated;was skating|3} to their goal when a big player {hit=ударить, толкнуть|hits;is hitting;hit;was hitting|2} me. I {fall=падать|fall;am falling;fell;was falling|2} on the ice! While I {lie=лежать|lie;am lying;lay;was lying|3} there, I {hear=слышать|hear;am hearing;heard;was hearing|2} my dad. He {shout=кричать|shouts;is shouting;shouted;was shouting|3}: “[[Get up|Вставай]], Danny!”",
+ "Two minutes before the end, the [[score|счёт]] was 2:2. At that moment, all the fans {watch=смотреть|watch;are watching;watched;were watching|3} the game [[in silence|молча]]. Our [[goalkeeper|вратарь]] Max {not / let in=не пропустить|doesn't let in;isn't letting in;didn't let in;wasn't letting in|2} any more goals. Then my best friend Lev {pass=передавать|passes;is passing;passed;was passing|2} the [[puck|шайба]] to me. I {shoot=бросать по воротам|shoot;am shooting;shot;was shooting|2} and… GOAL!!! We {win=выигрывать|win;are winning;won;were winning|2} 3:2!",
+ "@goal",
+ "When I {look=смотреть|look;am looking;looked;was looking|2} at the [[stands|трибуны]], my sister {cry=плакать|cries;is crying;cried;was crying|3} and {jump=прыгать|jumps;is jumping;jumped;was jumping|3} with [[happiness|счастье]]. Maybe she likes hockey now!",
+ "@cup",
+ "Now I {look=смотреть|look;am looking;looked;was looking|1} at a photo from that day. We {hold=держать|hold;are holding;held;were holding|1} the [[cup|кубок]] and we {smile=улыбаться|smile;are smiling;smiled;were smiling|1}. I [[usually|обычно]] {not / like=не нравиться|don't like;am not liking;didn't like;wasn't liking|0} photos of me, but I love this one! Last night my sister {ask=спрашивать|asks;is asking;asked;was asking|2} me: “Can I come to your next match?” Of course she can! And you? {you / play=играть|Do you play;Are you playing;Did you play;Were you playing|0} hockey too? Write to me! 🏒"
+];
+
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const gaps=[]; let wid=0;
+const plain=s=>s.replace(/\[\[(.+?)\|.+?\]\]/g,"$1");
+function words(s){return esc(s).replace(/\[\[(.+?)\|(.+?)\]\]/g,(m,w,r)=>{const i=wid++;return `<span class="wd">${w}<button type="button" class="tr" data-tr="${i}" aria-expanded="false" aria-label="перевод: ${w}">ru</button><span class="trx" id="tr-${i}" hidden>${r}</span></span>`})}
+const out=STORY.map(raw=>{
+  if(raw.startsWith("@")) return `<figure class="pic">${PIC[raw.slice(1)]}</figure>`;
+  const parts=raw.split(/(\{[^}]+\})/);
+  const txt=parts.map((seg,si)=>{
+    const m=seg.match(/^\{(.+?)=(.+?)\|(.+?)\|(\d)\}$/);
+    if(!m) return words(seg);
+    const id=gaps.length;
+    const fl=s=>s.startsWith("{")?"("+s.slice(1).split("=")[0]+")":plain(s);
+    const before=parts.slice(0,si).map(fl).join(""), after=parts.slice(si+1).map(fl).join("");
+    const bStart=Math.max(before.lastIndexOf(". "),before.lastIndexOf("! "),before.lastIndexOf("? "),before.lastIndexOf("” "),before.lastIndexOf("… "));
+    const aEnd=after.search(/[.!?]/);
+    const ctx=esc(before.slice(bStart+1).trimStart())+`<mark>___ (${esc(m[1])})</mark>`+esc(aEnd<0?after:after.slice(0,aEnd+1));
+    gaps.push({hint:m[1],ru:m[2],opts:m[3].split(";"),a:+m[4],ctx,tries:0,done:false});
+    return `<button type="button" class="gap" id="g${id}" data-g="${id}"><span class="v">(${esc(m[1])})</span><span class="car">▾</span></button>`;
+  }).join("");
+  return `<p>${txt}</p>`;
+}).join("");
+document.getElementById("story").innerHTML=out;
+gaps.forEach((g,i)=>g.el=document.getElementById("g"+i));
+
+let you=0,mis=0,cur=null;
+const PRAISE=["GOAL! 🏒","Great shot!","Score!","Nice pass!","Well done!"];
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1000)}
+const sheet=document.getElementById("sheet");
+const reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function openGap(i){
+  const g=gaps[i]; if(g.done) return; cur=i;
+  document.querySelectorAll(".gap.active").forEach(x=>x.classList.remove("active")); g.el.classList.add("active");
+  const r=g.el.getBoundingClientRect(); window.scrollTo({top:Math.max(0,r.top+scrollY-innerHeight*0.22),behavior:reduce()?"auto":"smooth"});
+  document.getElementById("sheetTitle").innerHTML=`Пропуск ${i+1} из ${gaps.length}: <span class="vru">${esc(g.hint)} — ${esc(g.ru)}</span>`;
+  document.getElementById("ctx").innerHTML=g.ctx;
+  document.getElementById("choices").innerHTML=g.opts.map((o,j)=>`<button type="button" class="ch" data-c="${j}" style="--c:${T[j][1]};--cs:${T[j][2]}"><span class="w">${esc(o)}</span><span class="t">${T[j][0]}</span></button>`).join("");
+  document.getElementById("why").textContent="";
+  sheet.classList.add("open");
+}
+function closeSheet(){sheet.classList.remove("open");document.querySelectorAll(".gap.active").forEach(x=>x.classList.remove("active"));cur=null}
+function hintFor(g){return ["Это бывает всегда / обычно → Present Simple.","Это происходит прямо сейчас → Present Continuous.","Это случилось (раз, и всё) в прошлом → Past Simple.","Это длилось в тот момент в прошлом → Past Continuous."][g.a]}
+document.addEventListener("click",e=>{
+  const tb=e.target.closest("[data-tr]"); if(tb){const x=document.getElementById("tr-"+tb.dataset.tr);x.hidden=!x.hidden;tb.setAttribute("aria-expanded",String(!x.hidden));return;}
+  const gb=e.target.closest(".gap[data-g]"); if(gb){openGap(+gb.dataset.g);return;}
+  if(e.target.closest("#sheetClose")){closeSheet();return;}
+  if(e.target.closest("#nextGap")){const n=gaps.findIndex(g=>!g.done); if(n>=0) openGap(n); return;}
+  if(e.target.closest("#again")){resetAll();return;}
+  const c=e.target.closest(".ch"); if(!c||cur===null||c.disabled) return;
+  const g=gaps[cur], j=+c.dataset.c;
+  if(j===g.a){
+    g.done=true; if(g.tries===0){you++;if(Math.random()<.4)toast(PRAISE[Math.random()*PRAISE.length|0]);}
+    const el=g.el; el.classList.remove("active"); el.classList.add("done"); if(g.tries) el.classList.add("miss");
+    el.style.setProperty("--c",T[j][1]); el.style.setProperty("--cs",T[j][2]);
+    el.innerHTML=`${esc(g.opts[j])} <span class="ok">✓</span>`; el.title=T[j][0]; el.disabled=true;
+    paint(); sheet.classList.remove("open"); const was=cur; cur=null;
+    const n=gaps.findIndex((x,k)=>k>was&&!x.done), any=gaps.findIndex(x=>!x.done);
+    if(any<0){finale();return;}
+    setTimeout(()=>openGap(n>=0?n:any),450);
+  } else {
+    g.tries++; if(g.tries===1){mis++;paint();}
+    c.disabled=true; g.el.classList.remove("shake"); void g.el.offsetWidth; g.el.classList.add("shake");
+    document.getElementById("why").textContent="Не то время. "+hintFor(g);
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+
+function paint(){
+  const doneN=gaps.filter(g=>g.done).length;
+  document.getElementById("sYou").textContent=you; document.getElementById("sMis").textContent=mis;
+  document.getElementById("cnt").textContent=`${doneN} / ${gaps.length}`;
+  document.getElementById("period").textContent=doneN===gaps.length?"FINAL WHISTLE 🏁":`PERIOD ${Math.min(3,1+Math.floor(doneN/(gaps.length/3)))} · ${doneN} / ${gaps.length}`;
+  document.getElementById("barTxt").textContent=`${doneN} / ${gaps.length}`;
+  const p=doneN/gaps.length*100; document.getElementById("fill").style.width=p+"%"; document.getElementById("puck").style.left=p+"%";
+  document.getElementById("nextGap").hidden=doneN===gaps.length;
+}
+function finale(){
+  const n=gaps.length, pct=Math.round(you/n*100), grade=pct>=90?5:pct>=75?4:pct>=55?3:2;
+  const per=T.map((t,ti)=>{const gs=gaps.filter(g=>g.a===ti);return [t[0],gs.filter(g=>g.tries===0).length,gs.length]});
+  const weak=per.filter(x=>x[1]<x[2]).sort((a,b)=>(a[1]/a[2])-(b[1]/b[2]));
+  const f=document.getElementById("final"); f.hidden=false;
+  f.innerHTML=`<h2>${pct>=90?"🏆 Champion!":pct>=75?"🥅 Great game!":"🏒 Good try!"} ${you} : ${mis}</h2>
+   <p style="margin:0">С первой попытки: <b>${you} из ${n}</b> (${pct}%) · оценка <b>${grade}</b></p>
+   <div class="rows">${per.map(x=>`<span>${x[0]}</span><span>${x[1]} / ${x[2]}</span>`).join("")}</div>
+   ${weak.length?`<p style="margin:0">Повторить: <b style="color:var(--led)">${weak[0][0]}</b></p>`:`<p style="margin:0">Без единой ошибки! 🔥</p>`}
+   <button type="button" class="btn" id="again">Пройти заново</button>`;
+  f.scrollIntoView({behavior:reduce()?"auto":"smooth"});
+  if(pct>=75) confetti();
+}
+function resetAll(){
+  you=0;mis=0;cur=null;
+  gaps.forEach(g=>{g.done=false;g.tries=0;const el=g.el;el.className="gap";el.disabled=false;el.removeAttribute("style");el.title="";el.innerHTML=`<span class="v">(${esc(g.hint)})</span><span class="car">▾</span>`;});
+  document.getElementById("final").hidden=true; paint(); window.scrollTo({top:0});
+}
+function confetti(){
+  if(reduce()) return;
+  const c=document.getElementById("confetti"); c.hidden=false; const ctx=c.getContext("2d"); const W=c.width=innerWidth,H=c.height=innerHeight;
+  const cols=["#3a86ff","#14b8a6","#ff8c1a","#9b5de5","#ffcf33","#e63946"];
+  const ps=Array.from({length:150},()=>({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));
+  let t=0;(function step(){ctx.clearRect(0,0,W,H);t++;ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);ctx.restore();});
+    if(t<230) requestAnimationFrame(step); else {ctx.clearRect(0,0,W,H);c.hidden=true;}})();
+}
+paint();
+</script>
+
+</body>
+</html>
