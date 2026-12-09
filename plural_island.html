@@ -1,0 +1,312 @@
+<title>Plural Island</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky island map (6 stations) + one-column test sheet; treasure chest result at the end */
+:root{color-scheme:light;
+  --bg:#eaf6f8; --sea:#1b8fb0; --deep:#0f5d78; --sand:#f6e7c1; --sandd:#e3c98b; --card:#fff; --ink:#173543; --muted:#5b7480; --line:#d3e8ee; --soft:#eef7f9;
+  --ok:#2a9d8f; --okbg:#d8f3ec; --bad:#d6334a; --badbg:#fde2e4; --sel:#ffd166; --gold:#e9a614;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:19px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--deep)}
+.wrap{max-width:900px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{background:linear-gradient(180deg,var(--deep),var(--sea));color:#fff;text-align:center;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:22px}
+.hero .in{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero h1{margin:0;font-size:clamp(34px,8vw,56px);font-weight:900;text-wrap:balance}
+.hero p{margin:8px auto 0;max-width:640px;font-size:18px;opacity:.95}
+/* map */
+.map{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--sea);padding-block:10px;box-shadow:0 3px 0 var(--deep)}
+.map .in{max-width:900px;margin:0 auto;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.isl{display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--sand);border:2px solid var(--sandd);border-radius:999px;padding:4px 12px 4px 6px;font-weight:900;font-size:15px}
+.isl .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card);font-size:14px}
+.isl.full{background:var(--gold);border-color:#b97f00;color:#fff}
+.isl.full .n{background:#fff;color:var(--gold)}
+.isl:focus-visible{outline:3px solid #fff}
+.chestmini{font-size:24px;margin-left:4px}
+.intro{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin:18px 0;font-size:17px}
+/* stations */
+.part{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin:22px 0;box-shadow:0 4px 0 var(--line);scroll-margin-top:80px}
+.part>h2{margin:0;font-size:24px;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sand);border:3px solid var(--sandd);font-size:24px}
+.pts{margin-left:auto;font-size:15px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.pts.scored{color:var(--sea)}
+.story{margin:8px 0 4px;font-size:17px;font-style:italic;color:var(--deep)}
+.task{color:var(--muted);margin:2px 0 12px;font-size:16px}
+ol.items{padding-left:30px;margin:0}
+ol.items li{margin:13px 0}
+.emo{font-size:28px;letter-spacing:2px;vertical-align:middle;margin-right:6px}
+.gap{display:inline-block;min-width:96px;padding:0 10px;border-bottom:3px dashed var(--muted);color:var(--muted);text-align:center;cursor:pointer;border-radius:8px 8px 0 0;font-weight:700;user-select:none}
+.gap:hover,.gap:focus-visible{background:var(--soft);outline:none}
+.gap.filled{color:var(--ink);background:#dcf0f6;border-bottom-color:var(--sea)}
+.gap.ok{background:var(--okbg);border-bottom-color:var(--ok);color:var(--ok);cursor:default}
+.gap.bad{background:var(--badbg);border-bottom-color:var(--bad);color:var(--bad);cursor:default;text-decoration:line-through}
+.fix{display:inline-block;margin-left:6px;font-size:15px;font-weight:700;color:var(--ok)}
+.menu{position:absolute;display:none;flex-direction:column;background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:50;overflow:hidden}
+.menu button{font-family:inherit;font-size:18px;font-weight:700;border:none;background:var(--card);padding:8px 18px;text-align:left;cursor:pointer;color:var(--ink)}
+.menu button:hover,.menu button:focus-visible{background:var(--sel);outline:none}
+.rowq{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rowq .wd{font-weight:900;min-width:70px}
+.pick{display:inline-flex;flex-wrap:wrap;gap:6px}
+.opt{font-family:inherit;font-size:17px;font-weight:700;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:4px 12px;cursor:pointer}
+.opt:hover,.opt:focus-visible{border-color:var(--ink);outline:none}
+.opt.sel{background:#dcf0f6;border-color:var(--sea)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);text-decoration:line-through}
+.opt.right{border-color:var(--ok);border-style:dashed}
+.locked .opt,.locked .gap{pointer-events:none}
+/* submit + chest */
+.submit{display:flex;flex-direction:column;align-items:center;gap:10px;margin:30px 0 10px;text-align:center}
+.btn{font-family:inherit;font-size:20px;font-weight:900;border:none;border-radius:999px;padding:14px 32px;cursor:pointer;background:var(--gold);color:#fff;box-shadow:0 4px 0 #b97f00}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--ink);font-size:16px;padding:9px 20px;box-shadow:none}
+.btn.warn{background:var(--bad);box-shadow:none}
+.note{color:var(--muted);font-size:16px}
+#result{display:none;background:linear-gradient(180deg,var(--sand),#fff);border:3px solid var(--gold);border-radius:24px;padding:22px;margin:24px 0;text-align:center}
+#result .chest{font-size:72px;line-height:1}
+#result .grade{font-size:96px;font-weight:900;line-height:1;color:var(--gold)}
+#result .score{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+#result .msg{font-size:20px;margin:6px 0 14px}
+.bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;text-align:left;margin-top:12px}
+.bd div{background:var(--card);border-radius:12px;padding:8px 12px;font-size:16px;font-variant-numeric:tabular-nums}
+.bd b{float:right}
+.scale{font-size:14px;color:var(--muted);margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 0 50px}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+
+<div class="hero"><div class="in">
+  <h1>🏝️ Plural Island</h1>
+  <p>Контрольная работа: множественное число. Пройди 6 островов, собери все ответы и открой сундук с сокровищем! 💰</p>
+</div></div>
+
+<div class="map"><div class="in" id="map">
+  <a class="isl" href="#st1"><span class="n">1</span>🐚</a>
+  <a class="isl" href="#st2"><span class="n">2</span>🌴</a>
+  <a class="isl" href="#st3"><span class="n">3</span>👹</a>
+  <a class="isl" href="#st4"><span class="n">4</span>🐑</a>
+  <a class="isl" href="#st5"><span class="n">5</span>🦜</a>
+  <a class="isl" href="#st6"><span class="n">6</span>🗿</a>
+  <span class="chestmini" id="chestMini" title="Сундук">🔒</span>
+</div></div>
+
+<div class="wrap">
+<div class="intro">🧭 <b>Как играть:</b> нажимай на пропуск <b>…………</b> или на кнопку с ответом. Когда остров пройден полностью, он на карте становится золотым. Подсказок нет — это контрольная! Когда все острова золотые, нажми <b>«Открыть сундук»</b> внизу.</div>
+
+<div id="sheet">
+
+<!-- 1 -->
+<section class="part" id="st1" data-name="🐚 Ракушки">
+  <h2><span class="badge">🐚</span>Остров 1. Shell Beach<span class="pts"></span></h2>
+  <p class="story">На пляже лежат ракушки со словами. Разложи их правильно!</p>
+  <p class="task">Как образуется множественное число? Выбери окончание или ⭐, если слово-исключение.</p>
+  <ol class="items" id="l1"></ol>
+</section>
+
+<!-- 2 -->
+<section class="part" id="st2" data-name="🌴 Пальмы">
+  <h2><span class="badge">🌴</span>Остров 2. Palm Forest<span class="pts"></span></h2>
+  <p class="story">Под каждой пальмой спрятан один предмет. А ты найди много!</p>
+  <p class="task">Выбери правильное множественное число.</p>
+  <ol class="items">
+    <li>one fox → two <span class="gap" data-a="foxes" data-o="foxs|foxes|foxies"></span></li>
+    <li>one lady → three <span class="gap" data-a="ladies" data-o="ladys|ladyes|ladies"></span></li>
+    <li>one key → four <span class="gap" data-a="keys" data-o="keys|kies|keyes"></span></li>
+    <li>one leaf → five <span class="gap" data-a="leaves" data-o="leafs|leaves|leafes"></span></li>
+    <li>one potato → six <span class="gap" data-a="potatoes" data-o="potatos|potatoes|potatoies"></span></li>
+    <li>one photo → seven <span class="gap" data-a="photos" data-o="photos|photoes|photoies"></span></li>
+    <li>one dress → eight <span class="gap" data-a="dresses" data-o="dress|dresss|dresses"></span></li>
+    <li>one watch → nine <span class="gap" data-a="watches" data-o="watchs|watches|watchies"></span></li>
+    <li>one knife → ten <span class="gap" data-a="knives" data-o="knifes|knives|knifies"></span></li>
+    <li>one boy → eleven <span class="gap" data-a="boys" data-o="boies|boys|boyes"></span></li>
+  </ol>
+</section>
+
+<!-- 3 -->
+<section class="part" id="st3" data-name="👹 Исключения">
+  <h2><span class="badge">👹</span>Остров 3. Monster Cave<span class="pts"></span></h2>
+  <p class="story">В пещере живёт монстр-путаник. Он знает только неправильные слова! Не дай себя обмануть.</p>
+  <p class="task">Слова-исключения. Выбери правильное множественное число.</p>
+  <ol class="items">
+    <li>a man → two <span class="gap" data-a="men" data-o="mans|men|mens"></span></li>
+    <li>a woman → three <span class="gap" data-a="women" data-o="womans|womens|women"></span></li>
+    <li>a child → four <span class="gap" data-a="children" data-o="children|childs|childrens"></span></li>
+    <li>a foot → two <span class="gap" data-a="feet" data-o="foots|feet|feets"></span></li>
+    <li>a tooth → five <span class="gap" data-a="teeth" data-o="tooths|teeths|teeth"></span></li>
+    <li>a mouse → six <span class="gap" data-a="mice" data-o="mice|mouses|mices"></span></li>
+    <li>a goose → seven <span class="gap" data-a="geese" data-o="gooses|geese|geeses"></span></li>
+    <li>a person → eight <span class="gap" data-a="people" data-o="persons|peoples|people"></span></li>
+    <li>a sheep → nine <span class="gap" data-a="sheep" data-o="sheep|sheeps|sheepes"></span></li>
+    <li>a fish → ten <span class="gap" data-a="fish" data-o="fishs|fishes|fish"></span></li>
+  </ol>
+</section>
+
+<!-- 4 -->
+<section class="part" id="st4" data-name="🐑 Ферма">
+  <h2><span class="badge">🐑</span>Остров 4. Funny Farm<span class="pts"></span></h2>
+  <p class="story">Фермер просит помочь пересчитать всё, что у него есть.</p>
+  <p class="task">Посчитай картинки. Выбери число и слово во множественном числе.</p>
+  <ol class="items">
+    <li><span class="emo">🐑🐑🐑🐑🐑</span> <span class="gap" data-a="five" data-o="four|five|six"></span> <span class="gap" data-a="sheep" data-o="sheep|sheeps|sheepes"></span></li>
+    <li><span class="emo">🐭🐭🐭</span> <span class="gap" data-a="three" data-o="two|three|four"></span> <span class="gap" data-a="mice" data-o="mouses|mice|mices"></span></li>
+    <li><span class="emo">🦊🦊🦊🦊</span> <span class="gap" data-a="four" data-o="four|five|three"></span> <span class="gap" data-a="foxes" data-o="foxs|foxes|foxen"></span></li>
+    <li><span class="emo">🍒🍒🍒🍒🍒🍒</span> <span class="gap" data-a="six" data-o="six|seven|five"></span> <span class="gap" data-a="cherries" data-o="cherrys|cherryes|cherries"></span></li>
+    <li><span class="emo">👶👶</span> <span class="gap" data-a="two" data-o="one|two|three"></span> <span class="gap" data-a="babies" data-o="babies|babys|babyes"></span></li>
+    <li><span class="emo">🐺🐺🐺🐺🐺🐺🐺</span> <span class="gap" data-a="seven" data-o="six|eight|seven"></span> <span class="gap" data-a="wolves" data-o="wolfs|wolves|wolfes"></span></li>
+  </ol>
+</section>
+
+<!-- 5 -->
+<section class="part" id="st5" data-name="🦜 Попугай">
+  <h2><span class="badge">🦜</span>Остров 5. Parrot Rock<span class="pts"></span></h2>
+  <p class="story">Попугай повторяет фразы, но в одной из каждой пары он ошибся. Помоги ему!</p>
+  <p class="task">Нажми на предложение без ошибки.</p>
+  <ol class="items" id="l5"></ol>
+</section>
+
+<!-- 6 -->
+<section class="part" id="st6" data-name="🗿 Назад к одному">
+  <h2><span class="badge">🗿</span>Остров 6. Stone Gate<span class="pts"></span></h2>
+  <p class="story">Последние ворота! Здесь всё наоборот: из многих сделай одного.</p>
+  <p class="task">Выбери единственное число.</p>
+  <ol class="items">
+    <li>mice → one <span class="gap" data-a="mouse" data-o="mice|mouse|mous"></span></li>
+    <li>teeth → one <span class="gap" data-a="tooth" data-o="teeth|teath|tooth"></span></li>
+    <li>wolves → one <span class="gap" data-a="wolf" data-o="wolf|wolve|wolv"></span></li>
+    <li>cities → one <span class="gap" data-a="city" data-o="citie|city|cities"></span></li>
+    <li>women → one <span class="gap" data-a="woman" data-o="woman|women|womans"></span></li>
+    <li>boxes → one <span class="gap" data-a="box" data-o="boxe|box|boxs"></span></li>
+  </ol>
+</section>
+
+<div class="submit" id="submitBox">
+  <button class="btn" id="submit">🔑 Открыть сундук</button>
+  <span class="note" id="left"></span>
+</div>
+
+<div id="result" aria-live="polite">
+  <div class="chest" id="chest">💰</div>
+  <div class="grade" id="grade">5</div>
+  <div class="score" id="score">0 из 0</div>
+  <div class="msg" id="msg"></div>
+  <div class="bd" id="bd"></div>
+  <p class="note" style="margin-top:14px">📸 Сделай скриншот этого экрана и отправь учителю. Ошибки отмечены красным, рядом зелёным — правильный ответ.</p>
+  <div class="scale">Оценка: 90% и больше — 5 · 75–89% — 4 · 50–74% — 3 · меньше 50% — 2</div>
+  <div style="margin-top:16px"><button class="btn ghost" id="restart">↺ Пройти заново</button></div>
+</div>
+</div>
+
+<footer>Spotlight 5 · Plurals · Контрольная работа</footer>
+</div>
+
+<div class="menu" id="menu" role="menu"></div>
+
+<script>
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const PH='…………';
+const sheet=document.getElementById('sheet');
+
+/* ---------- pick builder ---------- */
+function makePick(answer,options,keepOrder){
+  const p=document.createElement('div');p.className='pick';p.dataset.a=answer;
+  (keepOrder?options:shuffle(options)).forEach(t=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=t;
+    b.onclick=()=>{p.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');p.dataset.v=t;update();};p.appendChild(b);});
+  return p;
+}
+
+/* ---------- 1: endings ---------- */
+const ENDS=['-s','-es','-ies','-ves','⭐ исключение'];
+const S1=[['bus','-es'],['baby','-ies'],['wolf','-ves'],['mouse','⭐ исключение'],['book','-s'],['dish','-es'],['city','-ies'],['knife','-ves'],['toy','-s'],['child','⭐ исключение']];
+const l1=document.getElementById('l1');
+shuffle(S1).forEach(([w,a])=>{const li=document.createElement('li');const r=document.createElement('div');r.className='rowq';
+  const s=document.createElement('span');s.className='wd';s.textContent=w;r.appendChild(s);r.appendChild(makePick(a,ENDS,true));li.appendChild(r);l1.appendChild(li);});
+
+/* ---------- 5: parrot ---------- */
+const S5=[
+  ['I have got two feet.','I have got two foots.'],
+  ['The children are in the park.','The childs are in the park.'],
+  ['There are three boxes on the table.','There are three boxs on the table.'],
+  ['My cat likes mice.','My cat likes mouses.'],
+  ['We have got many photos.','We have got many photoes.'],
+  ['Those women are teachers.','Those womans are teachers.']
+];
+const l5=document.getElementById('l5');
+S5.forEach(([g,b])=>{const li=document.createElement('li');li.appendChild(makePick(g,[g,b]));l5.appendChild(li);});
+
+/* ---------- gaps ---------- */
+const menu=document.getElementById('menu');let activeGap=null;
+document.querySelectorAll('.gap').forEach(g=>{g.textContent=PH;g.tabIndex=0;g.setAttribute('role','button');g.dataset.o=shuffle(g.dataset.o.split('|')).join('|');});
+function openMenu(g){
+  activeGap=g;menu.innerHTML='';
+  g.dataset.o.split('|').forEach(o=>{const b=document.createElement('button');b.textContent=o;b.setAttribute('role','menuitem');menu.appendChild(b);});
+  menu.style.display='flex';
+  const r=g.getBoundingClientRect(),w=menu.offsetWidth,vw=document.documentElement.clientWidth;
+  let left=r.left+window.scrollX;if(left+w>window.scrollX+vw-8)left=window.scrollX+vw-w-8;
+  menu.style.left=Math.max(8,left)+'px';menu.style.top=(r.bottom+window.scrollY+6)+'px';
+}
+function closeMenu(){menu.style.display='none';activeGap=null;}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('.gap');
+  if(g){if(sheet.classList.contains('locked'))return;e.stopPropagation();if(activeGap===g){closeMenu();return;}openMenu(g);return;}
+  const o=e.target.closest('#menu button');
+  if(o&&activeGap){activeGap.textContent=o.textContent;activeGap.dataset.v=o.textContent;activeGap.className='gap filled';closeMenu();update();return;}
+  closeMenu();
+});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.gap');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.click();}if(e.key==='Escape')closeMenu();});
+
+/* ---------- progress map ---------- */
+const items=()=>[...document.querySelectorAll('.part .gap, .part .pick')];
+function ending(n){const m=n%10,h=n%100;if(m===1&&h!==11)return '';if(m>=2&&m<=4&&(h<12||h>14))return 'а';return 'ов';}
+const sb=document.getElementById('submit');let armed=false;
+function update(){
+  const parts=[...document.querySelectorAll('.part')];let allDone=true;
+  parts.forEach((p,i)=>{const it=[...p.querySelectorAll('.gap,.pick')];const full=it.every(x=>x.dataset.v!==undefined);if(!full)allDone=false;
+    document.querySelectorAll('#map .isl')[i].classList.toggle('full',full);
+    const pts=p.querySelector('.pts');if(!pts.classList.contains('scored'))pts.textContent=it.length+' балл'+ending(it.length);});
+  document.getElementById('chestMini').textContent=allDone?'🔓':'🔒';
+  const left=items().filter(x=>x.dataset.v===undefined).length;
+  document.getElementById('left').textContent=left?('Осталось ответить: '+left):'Все острова пройдены — открывай сундук!';
+  sb.textContent='🔑 Открыть сундук';sb.classList.remove('warn');armed=false;
+}
+sb.onclick=()=>{
+  const left=items().filter(x=>x.dataset.v===undefined).length;
+  if(left&&!armed){armed=true;sb.textContent='Есть пустые ответы ('+left+'). Всё равно открыть?';sb.classList.add('warn');return;}
+  check();
+};
+function check(){
+  closeMenu();sheet.classList.add('locked');
+  let total=0,ok=0;const bd=document.getElementById('bd');bd.innerHTML='';
+  document.querySelectorAll('.part').forEach(p=>{
+    let pt=0,pn=0;
+    p.querySelectorAll('.gap').forEach(g=>{pn++;
+      if(g.dataset.v===g.dataset.a){pt++;g.className='gap ok';}
+      else{g.className='gap bad';if(!g.dataset.v)g.textContent='—';const f=document.createElement('span');f.className='fix';f.textContent='✓ '+g.dataset.a;g.after(f);}});
+    p.querySelectorAll('.pick').forEach(k=>{pn++;
+      k.querySelectorAll('.opt').forEach(b=>{if(b.textContent===k.dataset.a)b.classList.add(k.dataset.v===k.dataset.a?'ok':'right');else if(b.textContent===k.dataset.v)b.classList.add('bad');});
+      if(k.dataset.v===k.dataset.a)pt++;});
+    total+=pn;ok+=pt;
+    const pts=p.querySelector('.pts');pts.classList.add('scored');pts.textContent=pt+' из '+pn;
+    const d=document.createElement('div');d.innerHTML=p.dataset.name+' <b>'+pt+' / '+pn+'</b>';bd.appendChild(d);
+  });
+  const pc=ok/total,grade=pc>=.9?5:pc>=.75?4:pc>=.5?3:2;
+  document.getElementById('chest').textContent=grade>=4?'💰👑💎':grade===3?'💰':'🪙';
+  document.getElementById('grade').textContent=grade;
+  document.getElementById('score').textContent=ok+' из '+total+' ('+Math.round(pc*100)+'%)';
+  document.getElementById('msg').textContent=grade===5?'🏆 Сокровище твоё! Ты настоящий капитан!':grade===4?'⛵ Отличное плавание! Почти без ошибок.':grade===3?'🧭 Сундук открыт, но монстр-путаник кое-что утащил. Повтори ошибки!':'🌊 Шторм помешал… Повторим правила и попробуем снова!';
+  document.getElementById('submitBox').style.display='none';
+  const r=document.getElementById('result');r.style.display='block';r.scrollIntoView({behavior:'smooth',block:'start'});
+}
+const rs=document.getElementById('restart');let rArmed=false;
+rs.onclick=()=>{
+  if(!rArmed){rArmed=true;rs.textContent='Точно? Все ответы сотрутся. Нажми ещё раз';rs.classList.add('warn');return;}
+  rArmed=false;rs.textContent='↺ Пройти заново';rs.classList.remove('warn');
+  sheet.classList.remove('locked');
+  document.querySelectorAll('.fix').forEach(f=>f.remove());
+  document.querySelectorAll('.gap').forEach(g=>{g.textContent=PH;delete g.dataset.v;g.className='gap';});
+  document.querySelectorAll('.pick').forEach(k=>{delete k.dataset.v;k.querySelectorAll('.opt').forEach(b=>b.className='opt');});
+  document.querySelectorAll('.pts').forEach(p=>p.classList.remove('scored'));
+  document.getElementById('result').style.display='none';document.getElementById('submitBox').style.display='flex';
+  update();window.scrollTo({top:0,behavior:'smooth'});
+};
+update();
+</script>
