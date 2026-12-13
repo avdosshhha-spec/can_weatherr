@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Present Simple — English Adventure</title>
+<style>
+:root{--ink:#202447;--muted:#69708f;--purple:#6c4df6;--pink:#ff6fae;--cyan:#4dc9d8;--yellow:#ffd65a;--green:#20a875;--red:#e45d72;--paper:#fff;--line:#e9e8f5}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#f4efff,#eafaff 55%,#fff5e8);padding:24px 14px 60px}
+.wrap{max-width:1060px;margin:auto}.hero{position:relative;overflow:hidden;padding:32px;border-radius:28px;background:linear-gradient(120deg,#6046e9,#9b63f5 55%,#f16fae);color:white;box-shadow:0 18px 45px #6046e933}
+.hero:after{content:"✨";position:absolute;right:7%;top:12px;font-size:95px;opacity:.35}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800;opacity:.85}.hero h1{font-size:clamp(30px,5vw,48px);margin:10px 0}.hero p{font-size:16px;max-width:620px;line-height:1.55;margin:0}.hero-art{font-size:36px;margin-top:18px;letter-spacing:8px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:20px 2px 12px;flex-wrap:wrap}.progressbox{flex:1;min-width:220px}.progress-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:7px}.bar{height:10px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:inset 0 1px 3px #20244712}.bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));border-radius:20px;transition:width .25s}
+.pill{border:0;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;background:white;color:var(--purple);box-shadow:0 4px 12px #24204b12}.rule{margin:18px 0;background:#fff9df;border:1px solid #ffe59a;border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start}.rule .emoji{font-size:28px}.rule strong{display:block;margin-bottom:4px}.rule p{margin:0;color:#6b5b28;font-size:14px;line-height:1.5}
+.section{background:var(--paper);border:1px solid #ffffff;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 10px 28px #34305d0c}.section-head{display:flex;gap:14px;align-items:center;margin-bottom:8px}.number{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff;font-size:21px;font-weight:900;flex-shrink:0}.n1{background:linear-gradient(135deg,#ff8b67,#ffbd59)}.n2{background:linear-gradient(135deg,#27bca7,#63d6c6)}.n3{background:linear-gradient(135deg,#5d8df5,#7d6af2)}.n4{background:linear-gradient(135deg,#e66bb0,#a76cf1)}
+h2{font-size:20px;margin:0}.desc{color:var(--muted);font-size:14px;margin:4px 0 16px 58px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{min-width:0;background:#fafaff;border:1px solid var(--line);border-radius:15px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qnum{font-size:12px;font-weight:900;color:#9a9bb5;min-width:20px}.prompt{font-weight:700;line-height:1.45;flex:1;min-width:90px}.options{display:flex;gap:7px;flex-wrap:wrap}.choice{border:1.5px solid #dedcf0;background:white;color:var(--ink);padding:8px 12px;border-radius:11px;font-weight:700;cursor:pointer;transition:.18s}.choice:hover{border-color:var(--purple);transform:translateY(-1px)}.choice.selected{background:#eeeaff;border-color:var(--purple);color:#553bd2}.choice.correct{background:#e5f8ef;border-color:var(--green);color:#08794f}.choice.wrong{background:#fff0f2;border-color:var(--red);color:#bd344c}
+select{max-width:100%;padding:9px 34px 9px 11px;border:1.5px solid #dedcf0;border-radius:11px;background:white;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;outline:none}select:focus{border-color:var(--purple)}select.correct{border-color:var(--green);background:#e5f8ef}select.wrong{border-color:var(--red);background:#fff0f2}
+.sentence{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fafaff;border:1px solid var(--line);padding:12px;border-radius:14px;margin:9px 0}.words{color:var(--muted);font-size:14px;font-weight:700;flex:1;min-width:180px}.sentence select{flex:1;min-width:220px}.speak{border:0;background:#eafaff;color:#16899a;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:16px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.primary{border:0;background:linear-gradient(100deg,#644cf0,#a15cf1);color:white;padding:15px 24px;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px #7354e633}.secondary{border:1px solid #dedcf0;background:#fff;color:var(--muted);padding:14px 20px;border-radius:14px;font-weight:800;cursor:pointer}.result{display:none;margin-top:18px;padding:20px;border-radius:18px;text-align:center;font-weight:800}.result.show{display:block}.result.good{background:#e5f8ef;color:#08794f}.result.mid{background:#fff7dc;color:#86620b}.result.low{background:#fff0f2;color:#bd344c}.score{font-size:32px;display:block;margin:5px}.foot{text-align:center;color:#8588a3;font-size:12px;margin-top:24px}
+@media(max-width:700px){body{padding:12px 9px 35px}.hero{padding:24px 20px}.section{padding:17px 13px}.grid{grid-template-columns:1fr}.desc{margin-left:0}.hero:after{right:2%;font-size:65px}.item{padding:10px}.sentence select{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">English adventure · Lesson 01</div>
+  <h1>Present Simple 🚀</h1>
+  <p>Let’s practise English! Choose the correct answers, build sentences and collect your points. Ты справишься!</p>
+  <div class="hero-art">🐯 📚 🎸 🏃‍♀️ 🍌</div>
+</header>
+<div class="topline">
+  <div class="progressbox"><div class="progress-label"><span>Твой прогресс</span><span id="progressText">0 / 56 ответов</span></div><div class="bar"><span id="progressBar"></span></div></div>
+  <button class="pill" onclick="speak('Present Simple. I play. He plays. We study. She studies.')">🔊 Listen</button>
+</div>
+<div class="rule"><div class="emoji">💡</div><div><strong>Quick reminder — маленькая подсказка</strong><p>I / you / we / they → обычная форма глагола: <b>play</b>. He / she / it → обычно добавляем <b>-s</b>: <b>plays</b>. Если глагол заканчивается на consonant + y, меняем y на <b>-ies</b>: study → studies. Для -sh, -ch, -ss, -x, -o часто добавляем <b>-es</b>: watch → watches.</p></div></div>
+
+<section class="section">
+ <div class="section-head"><div class="number n1">1</div><h2>Choose the correct word</h2></div>
+ <p class="desc">Нажми на правильный вариант.</p><div class="grid" id="task1"></div>
+</section>
+<section class="section">
+ <div class="section-head"><div class="number n2">2</div><h2>Change the verb</h2></div>
+ <p class="desc">Выбери правильную форму глагола.</p><div class="grid" id="task2"></div>
+</section>
+<section class="section">
+ <div class="section-head"><div class="number n3">3</div><h2>Complete the sentences</h2></div>
+ <p class="desc">Поставь глагол в правильную форму.</p><div class="grid" id="task3"></div>
+</section>
+<section class="section">
+ <div class="section-head"><div class="number n4">4</div><h2>Build a sentence</h2></div>
+ <p class="desc">Выбери правильно составленное предложение.</p><div id="task4"></div>
+</section>
+<div class="actions"><button class="primary" onclick="checkAll()">✨ Check my answers</button><button class="secondary" onclick="resetAll()">↻ Start again</button></div>
+<div class="result" id="result" aria-live="polite"></div>
+<div class="foot">Made for your English lesson · Keep learning, keep shining! ⭐</div>
+</div>
+<script>
+const task1Data=[
+{q:"He",opts:["jump","jumps"],ans:"jumps"},{q:"We",opts:["swims","swim"],ans:"swim"},{q:"Children",opts:["reads","read"],ans:"read"},{q:"Her father",opts:["run","runs"],ans:"runs"},
+{q:"I",opts:["speak","speaks"],ans:"speak"},{q:"Tigers",opts:["eat","eats"],ans:"eat"},{q:"Jack",opts:["draws","draw"],ans:"draws"},{q:"Dogs",opts:["barks","bark"],ans:"bark"},
+{q:"My friends",opts:["paint","paints"],ans:"paint"},{q:"Mary",opts:["eat","eats"],ans:"eats"},{q:"He",opts:["do","does"],ans:"does"},{q:"My cat",opts:["like","likes"],ans:"likes"},
+{q:"Lena",opts:["smiles","smile"],ans:"smiles"},{q:"You",opts:["run","runs"],ans:"run"},{q:"I",opts:["play","plays"],ans:"play"},{q:"Sam",opts:["talk","talks"],ans:"talks"}];
+const task2Data=[
+{q:"I cry — he ...",opts:["cries","crys","cry"],ans:"cries"},{q:"we study — I ...",opts:["studies","study","studyies"],ans:"study"},{q:"you buy — she ...",opts:["buys","buyes","buy"],ans:"buys"},{q:"I fry — he ...",opts:["fries","frys","fry"],ans:"fries"},
+{q:"he pays — you ...",opts:["pay","pays","paies"],ans:"pay"},{q:"we say — he ...",opts:["says","saies","say"],ans:"says"},{q:"she dries — we ...",opts:["dry","dries","drys"],ans:"dry"},{q:"you lay — she ...",opts:["lays","laies","lay"],ans:"lays"},
+{q:"they try — he ...",opts:["tries","trys","try"],ans:"tries"},{q:"he lies — they ...",opts:["lie","lies","lys"],ans:"lie"},{q:"I worry — he ...",opts:["worries","worrys","worry"],ans:"worries"},{q:"we stay — she ...",opts:["stays","staies","stay"],ans:"stays"},
+{q:"he hurries — we ...",opts:["hurry","hurries","hurrys"],ans:"hurry"},{q:"I spy — you ...",opts:["spy","spies","spys"],ans:"spy"},{q:"you obey — he ...",opts:["obeys","obeies","obey"],ans:"obeys"},{q:"she studies — I ...",opts:["study","studies","studyies"],ans:"study"}];
+const task3Data=[
+{q:"He (play) ... the piano.",opts:["plays","play","plaies"],ans:"plays"},{q:"My mum (read) ... books.",opts:["reads","read","reades"],ans:"reads"},{q:"He (eat) ... bananas.",opts:["eats","eat","eates"],ans:"eats"},{q:"They (sing) ... loudly.",opts:["sing","sings","singes"],ans:"sing"},
+{q:"You (jump) ... high.",opts:["jump","jumps","jumpes"],ans:"jump"},{q:"Dan (watch) ... TV.",opts:["watches","watch","watchs"],ans:"watches"},{q:"She (play) ... the guitar.",opts:["plays","play","plaies"],ans:"plays"},{q:"My friend (drink) ... juice.",opts:["drinks","drink","drinkes"],ans:"drinks"},
+{q:"Liz (run) ... fast.",opts:["runs","run","runes"],ans:"runs"},{q:"Mum and Dad (go) ... for a walk.",opts:["go","goes","gos"],ans:"go"},{q:"Pat (do) ... his homework.",opts:["does","do","dos"],ans:"does"},{q:"Zach (carry) ... heavy bags.",opts:["carries","carry","carrys"],ans:"carries"}];
+const task4Data=[
+{words:"he / the button / push",opts:["He pushes the button","He push the button","He pushs the button"],ans:"He pushes the button"},
+{words:"read / books / Sam",opts:["Sam reads books","Sam read books","Sam reades books"],ans:"Sam reads books"},
+{words:"teach / me / my mum",opts:["My mum teaches me","My mum teach me","My mum teachs me"],ans:"My mum teaches me"},
+{words:"loudly / speak / children",opts:["Children speak loudly","Children speaks loudly","Children speakes loudly"],ans:"Children speak loudly"},
+{words:"TV / watch / she",opts:["She watches TV","She watch TV","She watchs TV"],ans:"She watches TV"},
+{words:"pictures / Alex / copy",opts:["Alex copies pictures","Alex copy pictures","Alex copys pictures"],ans:"Alex copies pictures"},
+{words:"a car / drive / my dad",opts:["My dad drives a car","My dad drive a car","My dad drive car"],ans:"My dad drives a car"},
+{words:"my friends / German / learn",opts:["My friends learn German","My friends learns German","My friend learn German"],ans:"My friends learn German"},
+{words:"sports / Jim / do",opts:["Jim does sports","Jim do sports","Jim dos sports"],ans:"Jim does sports"},
+{words:"Terry / Maths / study",opts:["Terry studies Maths","Terry study Maths","Terry studys Maths"],ans:"Terry studies Maths"},
+{words:"for a walk / Liz / go",opts:["Liz goes for a walk","Liz go for a walk","Liz gos for a walk"],ans:"Liz goes for a walk"},
+{words:"stay / at home / he",opts:["He stays at home","He stay at home","He staies at home"],ans:"He stays at home"}];
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+function speak(text){if(!('speechSynthesis'in window)){alert('Audio is not supported in this browser.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.88;speechSynthesis.speak(u)}
+function renderChoiceTask(id,data,radio=false){const root=document.getElementById(id);data.forEach((item,i)=>{const row=document.createElement('div');row.className='item';row.dataset.answer=item.ans;row.innerHTML=`<span class="qnum">${i+1}.</span><span class="prompt">${item.q}</span><div class="options"></div>`;const opts=row.querySelector('.options');shuffle(item.opts).forEach(opt=>{const b=document.createElement('button');b.className='choice';b.type='button';b.textContent=opt;b.dataset.value=opt;b.onclick=()=>{row.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');updateProgress()};opts.appendChild(b)});root.appendChild(row)})}
+function renderSelectTask(id,data){const root=document.getElementById(id);data.forEach((item,i)=>{const row=document.createElement('div');row.className='item';row.innerHTML=`<span class="qnum">${i+1}.</span><span class="prompt"></span><select aria-label="Answer ${i+1}"><option value="">Choose…</option>${shuffle(item.opts).map(x=>`<option value="${x}">${x}</option>`).join('')}</select>`;row.querySelector('.prompt').textContent=item.q;row.dataset.answer=item.ans;row.querySelector('select').addEventListener('change',updateProgress);root.appendChild(row)})}
+function renderSentenceTask(){const root=document.getElementById('task4');task4Data.forEach((item,i)=>{const row=document.createElement('div');row.className='sentence';row.dataset.answer=item.ans;const label=document.createElement('span');label.className='words';label.textContent=`${i+1}. ${item.words}`;const sel=document.createElement('select');sel.innerHTML='<option value="">Choose a sentence…</option>'+shuffle(item.opts).map(x=>`<option value="${x}">${x}</option>`).join('');sel.addEventListener('change',updateProgress);const audio=document.createElement('button');audio.className='speak';audio.type='button';audio.title='Listen to the correct sentence';audio.textContent='🔊';audio.onclick=()=>speak(item.ans);row.append(label,sel,audio);root.appendChild(row)})}
+renderChoiceTask('task1',task1Data);renderSelectTask('task2',task2Data);renderSelectTask('task3',task3Data);renderSentenceTask();
+function allRows(){return [...document.querySelectorAll('#task1 .item,#task2 .item,#task3 .item,#task4 .sentence')]}
+function updateProgress(){const rows=allRows(),done=rows.filter(r=>r.querySelector('.selected,select')&&(r.querySelector('.selected')||r.querySelector('select')?.value)).length;document.getElementById('progressText').textContent=`${done} / ${rows.length} ответов`;document.getElementById('progressBar').style.width=(done/rows.length*100)+'%'}
+function checkAll(){let correct=0;const rows=allRows();rows.forEach(row=>{const chosen=row.querySelector('.selected')?.dataset.value||row.querySelector('select')?.value||'';row.querySelectorAll('.choice').forEach(b=>b.classList.remove('correct','wrong'));const sel=row.querySelector('select');if(sel){sel.classList.remove('correct','wrong');sel.classList.add(chosen===row.dataset.answer?'correct':'wrong')}else{row.querySelectorAll('.choice').forEach(b=>{if(b.dataset.value===row.dataset.answer)b.classList.add('correct');if(b.classList.contains('selected')&&chosen!==row.dataset.answer)b.classList.add('wrong')})}if(chosen===row.dataset.answer)correct++});const pct=Math.round(correct/rows.length*100),res=document.getElementById('result');res.className='result show '+(pct===100?'good':pct>=70?'mid':'low');let message=pct===100?'Fantastic! Ты настоящий мастер Present Simple! 🏆':pct>=70?'Great job! Посмотри на отмеченные ответы и попробуй ещё раз. 🌟':'Good try! Повтори подсказку сверху и потренируйся ещё. 💪';res.innerHTML=`${message}<span class="score">${correct} / ${rows.length} · ${pct}%</span>`;res.scrollIntoView({behavior:'smooth',block:'center'})}
+function resetAll(){document.querySelectorAll('.choice').forEach(b=>b.classList.remove('selected','correct','wrong'));document.querySelectorAll('select').forEach(s=>{s.value='';s.classList.remove('correct','wrong')});const r=document.getElementById('result');r.className='result';r.textContent='';updateProgress();window.scrollTo({top:0,behavior:'smooth'})}
+updateProgress();
+</script>
+</body>
+</html>
